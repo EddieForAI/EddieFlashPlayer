@@ -1,3 +1,4 @@
+# Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
@@ -48,8 +49,8 @@ msgid "50 %"
 msgstr "50 %"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:199
-msgid "About mpv.net"
-msgstr "О mpv.net"
+msgid "About EddieFlashPlayer"
+msgstr "О EddieFlashPlayer"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:144
 msgid "Active Bindings In Text Editor"
@@ -76,8 +77,8 @@ msgid "Add files/URLs to playlist from clipboard"
 msgstr "Добавить файлы/URL в плейлист из буфера обмена"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:181
-msgid "Add mpv.net to Path environment variable"
-msgstr "Добавить mpv.net в переменную среды Path"
+msgid "Add EddieFlashPlayer to Path environment variable"
+msgstr "Добавить EddieFlashPlayer в переменную среды Path"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:85
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:86
@@ -630,8 +631,8 @@ msgid "Register video file associations"
 msgstr ""
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:182
-msgid "Remove mpv.net from Path environment variable"
-msgstr "Удалить mpv.net из переменной среды Path"
+msgid "Remove EddieFlashPlayer from Path environment variable"
+msgstr "Удалить EddieFlashPlayer из переменной среды Path"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:65
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:118
@@ -992,20 +993,20 @@ msgid "editor_conf"
 msgstr "editor_conf"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:387
-msgid "mpv.net is already in the Path environment variable."
-msgstr "mpv.net уже присутствует в переменной среды 'Path'."
+msgid "EddieFlashPlayer is already in the Path environment variable."
+msgstr "EddieFlashPlayer уже присутствует в переменной среды 'Path'."
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:404
-msgid "mpv.net was not found in the Path environment variable."
-msgstr "mpv.net не найден в переменной среды 'Path'."
+msgid "EddieFlashPlayer was not found in the Path environment variable."
+msgstr "EddieFlashPlayer не найден в переменной среды 'Path'."
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:395
-msgid "mpv.net was successfully added to the Path environment variable."
+msgid "EddieFlashPlayer was successfully added to the Path environment variable."
 msgstr ""
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:413
-msgid "mpv.net was successfully removed from the Path environment variable."
-msgstr "mpv.net успешно удален из переменной среды 'Path'."
+msgid "EddieFlashPlayer was successfully removed from the Path environment variable."
+msgstr "EddieFlashPlayer успешно удален из переменной среды 'Path'."
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\Properties\Resources.Designer.cs:114
 msgid "theme"

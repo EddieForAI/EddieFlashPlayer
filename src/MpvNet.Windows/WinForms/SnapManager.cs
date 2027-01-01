@@ -1,4 +1,5 @@
-﻿
+﻿// Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
+
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -53,6 +54,9 @@ public class SnapManager
 
         WinApi.RECT boundsLtrb = Marshal.PtrToStructure<WinApi.RECT>(m.LParam);
         Rectangle bounds = boundsLtrb.ToRectangle();
+
+        // [V0.5.2-R3] 坐标实测：本进程 Win32 空间即物理空间（PerMonitorV2），
+        // Cursor.Position 与 form.Left/Top 同一坐标系，直接相减即可
         // This is where the window _would_ be located if snapping
         // had not occurred. This prevents the cursor from sliding
         // off the title bar if the snap distance is too large.
@@ -62,6 +66,16 @@ public class SnapManager
             bounds.Width,
             bounds.Height);
         FindSnap(ref effectiveBounds);
+
+        if (MainForm.DiagEnabled)
+        {
+            Screen cs = Screen.FromPoint(effectiveBounds.Location);
+            Rectangle wa = WinApiHelp.GetWorkingArea(Handle, cs.WorkingArea);
+            MainForm.KDiag($"SNAP moving bounds={bounds.Width}x{bounds.Height}@({bounds.X},{bounds.Y}) " +
+                           $"effective={effectiveBounds.Width}x{effectiveBounds.Height}@({effectiveBounds.X},{effectiveBounds.Y}) " +
+                           $"wa={wa.Width}x{wa.Height}@({wa.X},{wa.Y})");
+        }
+
         WinApi.RECT newLtrb = WinApi.RECT.FromRectangle(effectiveBounds);
         Marshal.StructureToPtr(newLtrb, m.LParam, false);
         m.Result = new IntPtr(1);
@@ -73,6 +87,7 @@ public class SnapManager
         SnapDistance = form.Font.Height;
         // Need to handle window size changed as well when
         // un-maximizing the form by dragging the title bar.
+        // [V0.5.2-R3] 光标与 form.Left/Top 同为物理坐标，直接相减
         DragOffsetX = Cursor.Position.X - form.Left;
         DragOffsetY = Cursor.Position.Y - form.Top;
     }

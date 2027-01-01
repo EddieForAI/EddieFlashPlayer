@@ -1,4 +1,5 @@
-﻿
+﻿// Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
+
 using System.Globalization;
 using MpvNet.Help;
 
@@ -35,7 +36,12 @@ public class Command
         int count = Player.GetPropertyInt("playlist-count");
 
         if (count > 0)
+        {
             Player.Command("cycle pause");
+
+            // V0.5.2-R1 R4：播放/暂停中文反馈（黄色统一通道）
+            Osd.Show(Player.GetPropertyBool("pause") ? "已暂停" : "播放中");
+        }
         else if (App.Settings.RecentFiles.Count > 0)
         {
             foreach (string i in App.Settings.RecentFiles)

@@ -1,4 +1,5 @@
-﻿
+﻿// Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
+
 using System.Text;
 using System.Xml.Serialization;
 using System.Xml;
@@ -21,6 +22,12 @@ public class AppSettings
     public string ConfigEditorSearch = "Video:";
     public string Mute = "no";
     public string StartupFolder = "";
+
+    /// <summary>用户编辑后的画面预设表（null = 使用默认预设）。</summary>
+    public List<ViewPreset>? ViewPresets;
+
+    /// <summary>右侧播放列表面板宽度（物理像素，V0.5.2-R1 需求6）。</summary>
+    public int PlaylistWidth = 300;
 }
 
 class SettingsManager

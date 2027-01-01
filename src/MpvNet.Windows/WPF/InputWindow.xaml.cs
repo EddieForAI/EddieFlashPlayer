@@ -1,4 +1,5 @@
-﻿
+﻿// Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
+
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -21,6 +22,17 @@ public partial class InputWindow : Window
     {
         InitializeComponent();
         DataContext = this;
+
+        // V0.5.2-R1 需求2：快捷键编辑器外壳中文化（gettext，保留多语言切换）
+        Title = _("Input Editor");
+        SearchControl.HintText = _("Find a binding (Ctrl+F)");
+
+        if (DataGrid.Columns.Count > 2)
+        {
+            DataGrid.Columns[0].Header = _("Name");
+            DataGrid.Columns[1].Header = _("Input");
+            DataGrid.Columns[2].Header = _("Command");
+        }
 
         if (App.InputConf.HasMenu)
             Bindings = InputHelp.Parse(App.InputConf.Content);

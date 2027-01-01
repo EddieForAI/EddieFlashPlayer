@@ -1,4 +1,5 @@
-﻿
+﻿// Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
+
 using System.Drawing;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -46,6 +47,12 @@ public class MainPlayer : MpvClient
     public int Screen { get; set; } = -1;
     public int VideoRotate { get; set; }
 
+    /// <summary>总旋转角缓存（元数据 + 手动，0/90/180/270）。</summary>
+    public int TotalRotate { get; set; }
+
+    /// <summary>当前文件的元数据旋转角（0/90/180/270），START_FILE 时刷新。</summary>
+    public int MetaRotate { get; set; }
+
     public float Autofit { get; set; } = 0.6f;
     public float AutofitSmaller { get; set; } = 0.3f;
     public float AutofitLarger { get; set; } = 0.8f;
@@ -58,6 +65,25 @@ public class MainPlayer : MpvClient
     public Size VideoSize { get; set; }
     public TimeSpan Duration;
     public List<MpvClient> Clients { get; } = new List<MpvClient>();
+
+    /// <summary>画面变换统一状态管理（缩放/拉伸/偏移/旋转/预设）。</summary>
+    public VideoView VideoView { get; }
+
+    /// <summary>AB 区段循环控制器。</summary>
+    public AbLoopController AbLoop { get; }
+
+    /// <summary>快进/快退落点反馈（V0.5.2-R1 R4）。
+    /// 在 Init 中客户端句柄建立后构造（mpv_observe_property 不接受空句柄）。</summary>
+    public SeekHintController? SeekHint { get; private set; }
+
+    /// <summary>切换文件反馈（V0.5.2-R1 R4）。</summary>
+    public FileHintController? FileHint { get; private set; }
+
+    public MainPlayer()
+    {
+        VideoView = new VideoView(this);
+        AbLoop = new AbLoopController(this);
+    }
 
     List<StringPair>? _audioDevices;
 
@@ -110,8 +136,31 @@ public class MainPlayer : MpvClient
         SetPropertyString("media-controls", "yes");
         SetPropertyString("idle", "yes");
         SetPropertyString("screenshot-directory", "~~desktop/");
-        SetPropertyString("osd-playing-msg", "${media-title}");
-        SetPropertyString("osc", "yes");
+        // V0.5.2-R1 R4：切换文件反馈统一由 FileHintController 的黄色
+        // "文件 n/N 标题" 承担；基线白色 osd-playing-msg（仅标题）与之
+        // 竞争同一文本通道，置空避免覆盖。（mp_property_expand_escaped
+        // 对格式串内字面 ASS 标签的转义会破坏标签，故不在属性格式中内嵌样式）
+        SetPropertyString("osd-playing-msg", "");
+        // 窗口标题使用产品名（上游默认后缀为 "- mpv"）
+        // [V0.5.3 问题7] 标题显示文件名而非媒体名：media-title 优先取内嵌
+        // 元数据 title（command.c mp_property_media_title），与播放列表
+        // 首行文件名可能不一致；${filename} 为 basename 含扩展名
+        // （command.c mp_property_filename），与播放列表显示口径一致。
+        SetPropertyString("title", "${filename} - EddieFlashPlayer");
+
+        // 进度由 OSC 统一绘制，保留跳转文字提示。
+        SetPropertyString("osd-bar", "no");
+        SetPropertyString("osd-color", "#B3FFFFFF");
+
+        // [V0.5.3 问题4] 目录自动填充（autocreate-playlist / directory
+        // 展开）默认不再收录图片：mpv directory-filter-types 默认含
+        // image，上游 autocreate-playlist=filter 会把图片同级文件填入
+        // 播放列表。扩展名级过滤由 playlist-exclude-exts 在 C# 侧
+        // 目录展开/auto-load-folder 路径实施（FileTypes.CreatePlaylistFilter）。
+        SetPropertyString("directory-filter-types", "video,audio,archive,playlist");
+        // EddieFlashPlayer: 使用随包分发的定制 osc.lua（config/scripts/，含 AB 区段可视化），
+        // 关闭内建 OSC 以避免两个 OSC 同时加载（用户脚本与内建脚本同名 "osc"）。
+        SetPropertyString("osc", "no");
         SetPropertyString("config-dir", ConfigFolder);
         SetPropertyString("config", "yes");
         
@@ -149,6 +198,11 @@ public class MainPlayer : MpvClient
         if (Handle == IntPtr.Zero)
             throw new Exception("mpv_create_client error");
 
+        // V0.5.2-R1 R4：反馈控制器在客户端句柄建立后构造
+        // （构造函数阶段句柄为 0，mpv_observe_property 会原生崩溃 0xC0000005）
+        SeekHint = new SeekHintController(this);
+        FileHint = new FileHintController(this);
+
         mpv_request_log_messages(Handle, "info");
 
         if (formHandle != IntPtr.Zero)
@@ -158,7 +212,7 @@ public class MainPlayer : MpvClient
         // this means Lua scripts that use idle might not work correctly
         SetPropertyString("idle", "yes");
 
-        SetPropertyString("user-data/frontend/name", "mpv.net");
+        SetPropertyString("user-data/frontend/name", "EddieFlashPlayer");
         SetPropertyString("user-data/frontend/version", AppInfo.Version.ToString());
         SetPropertyString("user-data/frontend/process-path", Environment.ProcessPath!);
 
@@ -174,6 +228,7 @@ public class MainPlayer : MpvClient
             if (VideoRotate != value)
             {
                 VideoRotate = value;
+                TotalRotate = (MetaRotate + value) % 360;
                 UpdateVideoSize("dwidth", "dheight");
             }
         });
@@ -255,7 +310,7 @@ public class MainPlayer : MpvClient
                 _configFolder = Folder.Startup + "portable_config";
 
                 if (!Directory.Exists(_configFolder))
-                    _configFolder = Folder.AppData + "mpv.net";
+                    _configFolder = Folder.AppData + "EddieFlashPlayer";
 
                 if (!Directory.Exists(_configFolder))
                     Directory.CreateDirectory(_configFolder);
@@ -326,7 +381,15 @@ public class MainPlayer : MpvClient
 
         Size size = new Size(GetPropertyInt(w), GetPropertyInt(h));
 
-        if (VideoRotate == 90 || VideoRotate == 270)
+        // dwidth/dheight 为 PAR 校正后的显示尺寸，不含旋转交换（mp_image.c:
+        // mp_image_params_get_dsize）。按总旋转角（元数据 + 手动）交换，
+        // 保证带旋转元数据的文件窗口比例也正确。
+        //
+        // 注意：总旋转角使用缓存字段（START_FILE 时读取 demux-rotation、
+        // 手动旋转变化时同步修正），不在此处同步读取 video-out-params/rotate
+        // —— 实测在 reconfig 热路径中同步读取该子属性会触发 libmpv 0.41 的
+        // 原生访问冲突（c0000005）。
+        if (TotalRotate % 180 == 90)
             size = new Size(size.Height, size.Width);
 
         if (size != VideoSize && size != Size.Empty)
@@ -382,6 +445,17 @@ public class MainPlayer : MpvClient
         Path = GetPropertyString("path");
         base.OnStartFile();
         TaskHelp.Run(LoadFolder);
+
+        // 刷新元数据旋转（demux-rotation 为流参数属性，读取安全）并重算总旋转角
+        MetaRotate = GetPropertyInt("demux-rotation");
+        TotalRotate = (MetaRotate + VideoRotate) % 360;
+
+        // 每文件视图策略（集中管理，见 VideoView.OnFileSwitch 注释）：
+        // - 手动旋转跨文件继承（video-rotate 为全局选项，天然持续，无需操作）；
+        // - 缩放/拉伸/偏移恢复默认（已确认的临时策略）；
+        // - AB 区段清空，防止错误继承到其他文件。
+        VideoView.OnFileSwitch();
+        AbLoop.ClearOnFileSwitch();
     }
 
     // executed after OnStartFile
@@ -429,6 +503,14 @@ public class MainPlayer : MpvClient
 
         LastLoad = DateTime.Now;
 
+        // [V0.5.3 问题3] 首个可播放条目替换播放列表，其余追加
+        // （旧实现按 i==0 判定，目录/字幕占位时语义不一致；现按
+        // "首个实际 loadfile 的条目"判定，行为对纯文件列表等价）
+        bool firstSlot = true;
+
+        // [V0.5.3 问题3/4] 目录展开过滤器一次性构造（扩展名口径捕获）
+        Func<string, bool> playlistFilter = FileTypes.CreatePlaylistFilter();
+
         for (int i = 0; i < files.Length; i++)
         {
             string file = files[i];
@@ -453,20 +535,128 @@ public class MainPlayer : MpvClient
             }
 
             if (ext == "iso")
+            {
                 LoadISO(file);
-            else if(FileTypes.Subtitle.Contains(ext))
+            }
+            else if (FileTypes.Subtitle.Contains(ext))
+            {
                 CommandV("sub-add", file);
+            }
+            else if (!file.Contains("://") && Directory.Exists(file))
+            {
+                // [V0.5.3 问题3] 目录立即展开为媒体文件条目：
+                // 旧行为（mpv 原生）目录作为单个条目入列，播放到达时
+                // 才就地展开（directory-mode 默认 lazy），未播放到的
+                // 目录只显示目录名。现加入时即递归展开全部媒体文件，
+                // 并按 playlist-exclude-exts 过滤（问题4）。
+                foreach (string inner in ExpandDirectoryFiles(file, playlistFilter))
+                {
+                    if (firstSlot && !append)
+                    {
+                        CommandV("loadfile", inner);
+                        firstSlot = false;
+                    }
+                    else
+                    {
+                        CommandV("loadfile", inner, "append");
+                    }
+                }
+            }
             else
             {
-                if (i == 0 && !append)
+                if (firstSlot && !append)
+                {
                     CommandV("loadfile", file);
+                    firstSlot = false;
+                }
                 else
+                {
                     CommandV("loadfile", file, "append");
+                }
             }
         }
 
         if (string.IsNullOrEmpty(GetPropertyString("path")))
             SetPropertyInt("playlist-pos", 0);
+    }
+
+    // [V0.5.3 问题3] 目录展开上限：递归深度与总条目数（防失控展开）
+    const int MaxExpandDepth = 10;
+    const int MaxExpandEntries = 20000;
+
+    /// <summary>递归展开目录为媒体文件列表（目录内自然排序；跳过点开头
+    /// 条目与 reparse-point 子目录防环；深度/条目上限保护）。</summary>
+    public static List<string> ExpandDirectoryFiles(string root, Func<string, bool> accept)
+    {
+        var result = new List<string>();
+
+        ExpandDirectoryRecursive(root, result, accept, 0,
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+
+        return result;
+    }
+
+    static void ExpandDirectoryRecursive(string dir, List<string> result,
+        Func<string, bool> accept, int depth, HashSet<string> visited)
+    {
+        if (depth > MaxExpandDepth || result.Count >= MaxExpandEntries)
+            return;
+
+        string fullDir;
+
+        try
+        {
+            fullDir = System.IO.Path.GetFullPath(dir);
+
+            if (!visited.Add(fullDir))
+                return;   // 已展开过（junction 环等）
+        }
+        catch
+        {
+            return;
+        }
+
+        string[] files;
+        string[] subDirs;
+
+        try { files = Directory.GetFiles(fullDir); }
+        catch { files = []; }
+
+        try { subDirs = Directory.GetDirectories(fullDir); }
+        catch { subDirs = []; }
+
+        // 媒体文件过滤（扩展名口径 + 排除列表）+ 点开头条目跳过（与
+        // mpv scan_dir 的 d_name[0]=='.' 口径一致）+ 目录内自然排序
+        // （MainPlayer.Path 为字符串属性，System.IO.Path 须全限定）
+        var media = files
+            .Where(f => !System.IO.Path.GetFileName(f).StartsWith('.'))
+            .Where(accept)
+            .ToList();
+
+        media.Sort(new StringLogicalComparer());
+
+        result.AddRange(media);
+
+        foreach (string d in subDirs)
+        {
+            string name = System.IO.Path.GetFileName(d);
+
+            if (name.StartsWith('.'))
+                continue;
+
+            try
+            {
+                // reparse-point（junction/symlink）不递归，防环
+                if ((File.GetAttributes(d) & FileAttributes.ReparsePoint) != 0)
+                    continue;
+            }
+            catch
+            {
+                continue;
+            }
+
+            ExpandDirectoryRecursive(d, result, accept, depth + 1, visited);
+        }
     }
 
     public static string ConvertFilePath(string path)

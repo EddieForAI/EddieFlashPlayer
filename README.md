@@ -1,147 +1,45 @@
+<img src="src/MpvNet.Windows/EddieFlashPlayer.png" width="96" alt="EddieFlashPlayer">
 
-![](docs/img/mpvnet.png)
+# EddieFlashPlayer
 
-![GitHub closed pull requests](https://img.shields.io/github/issues-pr-closed/stax76/mpv.net) ![GitHub closed issues](https://img.shields.io/github/issues-closed/stax76/mpv.net) ![GitHub All Releases](https://img.shields.io/github/downloads/stax76/mpv.net/total) ![GitHub tag (latest by date)](https://img.shields.io/github/tag-date/stax76/mpv.net) ![GitHub stars](https://img.shields.io/github/stars/stax76/mpv.net)
+[**Download for Windows x64**](https://github.com/EddieForAI/EddieFlashPlayer/releases/latest) · [简体中文](README.zh-CN.md) · [EddieForAI](https://github.com/EddieForAI)
 
-🎞 mpv.net
-==========
+A Windows video player for reviewing large folders of clips. Step through a shoot with Page Up and Page Down, rotate a whole batch once, and zoom into a detail without stopping playback.
 
-mpv.net is a media player for Windows with a modern GUI.
+## Getting started
 
-The player is based on the popular [mpv](https://mpv.io) media player.
-mpv.net is designed to be mpv compatible, almost all mpv features are available,
-this means the official [mpv manual](https://mpv.io/manual/master/) applies to mpv.net,
-differences are documented in the [mpv.net manual](docs/manual.md#differences-compared-to-mpv).
+1. Download the **win-x64.zip** asset from [Releases](https://github.com/EddieForAI/EddieFlashPlayer/releases/latest), extract the entire ZIP to a writable folder and run **EddieFlashPlayer.exe**. No separate .NET installation is needed.
+2. **The first launch needs GitHub access.** To keep the native engine distribution with its upstream provider, the app fetches the [official mpv.net 7.1.2.0 x64 ZIP](https://github.com/mpvnet-player/mpv.net/releases/tag/v7.1.2.0) (109 MiB). It verifies the ZIP and both DLLs with SHA-256, then keeps only libmpv-2.dll and MediaInfo.dll. Local playback works offline after setup. [Manual offline setup and hashes](SETUP.md).
+3. Press **F3** to open a video or drop a folder onto the window. The playlist opens alongside the video and follows the current clip. Settings stay in portable_config.
 
-#### Graphical User Interface
+The one-pixel line at the bottom shows playback in blue and buffered ranges in gray. Move the pointer over the video to reveal a full-width seek bar. Player screenshots omit the progress line.
 
-Modern GUI with customizable color themes.
+## Keyboard and mouse
 
+| Action | Default control |
+| --- | --- |
+| Previous / next video | Page Up / Page Down |
+| Play / pause | Space or single click |
+| Toggle fullscreen | Enter or double click |
+| Rotate clockwise by 90° | Alt+K |
+| Zoom into a selection / pan | Ctrl+drag / Alt+drag |
+| Set loop start / end / clear | `[` / `]` / `\` |
+| Settings / playlist | F5 / F6 |
+| Screenshot with / without subtitles | S / Shift+S |
 
-#### Command Line Interface
+Manual rotation stays in effect across clips in either direction. Press Alt+K again to continue rotating.
 
-mpv.net supports mpvs command line interface.
+## Building on Windows
 
+Install the .NET 10 SDK and use PowerShell on Windows x64. Run from the repository root. The portable ZIP is written to dist/. Native libraries are obtained at first launch or via [offline setup](SETUP.md).
 
-#### High quality video output
+```powershell
+./lang/po2mo.ps1
+./src/Tools/build-videoplayer.ps1
+dotnet test src/VideoPlayer.Tests -c Release
+./src/Tools/package-videoplayer.ps1
+```
 
-Video output that is capable of many features loved by videophiles,
-such as video scaling with popular high quality algorithms,
-color management, frame timing, interpolation, HDR, and more.
+## Credits and license
 
-
-#### On Screen Controller
-
-Play controls with a modern flat design.
-
-
-#### GPU video decoding
-
-Leverages the FFmpeg hwaccel APIs to support DXVA2 video decoding acceleration.
-
-
-#### Based on libmpv
-
-mpv.net is based on libmpv which offers a straightforward C API that
-was designed from the ground up to make mpv usable as a library and
-facilitate easy integration into other applications.
-mpv is like VLC not based on DirectShow or Media Foundation. 
-
-
-Table of contents
------------------
-
-- [Features](#features-that-mpv-and-mpvnet-have-in-common)
-- [Support](#support)
-- [Download](#download)
-- [Manual](#manual)
-- [Screenshots](#screenshots)
-- [Contributing](#contributing)
-
-
-Features that mpv and mpv.net have in common
---------------------------------------------
-
-- Lua and JavaScript Scripting ([awesome-mpv lists a large collection of available user scripts](https://github.com/stax76/awesome-mpv))
-- Simple config files that are easy to read and edit
-- JSON IPC to control the player with a external programs
-- On Screen Controller (OSC, play control buttons) with modern flat design
-- Command Line Interface
-- Started from a terminal, status, error and debug output is printed on the terminal
-- DXVA2 video decoding acceleration
-- Video output capable of features loved by videophiles, such as video scaling with popular high quality algorithms, color management, frame timing, interpolation, HDR, and more
-- Browser extensions to start mpv.net from the browser
-- Fast seek performance
-- Fast startup performance
-- Usable as video player, audio player and image viewer with a wide range of supported formats
-- Built-in decoders, no external codecs have to be installed
-- Build-in media streaming (requires yt-dlp being installed)
-- External audio and subtitle files can be loaded manually or automatically
-- Screenshot feature
-- Internationalization using gettext and transifex
-
-
-Features exclusive to mpv.net
-----------------------------
-
-- Very high degree of mpv compatibility, almost all mpv features are available
-- Modern graphical user interface with customizable color themes
-- Customizable context menu
-- Searchable config editor
-- Searchable input (shorcut keys) editor
-- Global keyboard shortcuts
-- Extension API for .NET languages (C#, VB.NET and F#)
-- Files can be enqueued from File Explorer
-
-
-## [Support](docs/manual.md#support)
-
-[Support section of the manual.](docs/manual.md#support)
-
-
-## [Download](docs/manual.md#download)
-
-[Download section of the manual.](docs/manual.md#download)
-
-
-## [Manual](docs/manual.md)
-
-[The mpv.net documentation.](docs/manual.md)
-
-
-## [Contributing](docs/contributing.md)
-
-[Contributing section of the manual.](docs/manual.md#contributing)
-
-
-Screenshots
------------
-
-#### Main Window
-
-![Main Window](docs/img/Main.webp)
-
-
-#### Context Menu
-
-![Context Menu](docs/img/Menu.webp)
-
-
-#### Config Editor
-
-Searchable config editor as alternative to edit the conf file manually.
-
-![](docs/img/ConfEditor.webp)
-
-
-#### Terminal
-
-![](docs/img/Terminal.webp)
-
-
-Other projects from me
-----------------------
-
-A list of my other projects can be found here:
-
-https://stax76.github.io/software-list
+Project lead [EddieForAI](https://github.com/EddieForAI). Programming assistance by OpenAI Codex. Based on [mpv.net 7.1.2.0](https://github.com/mpvnet-player/mpv.net/tree/v7.1.2.0), powered by [mpv](https://github.com/mpv-player/mpv), with metadata from [MediaInfo](https://mediaarea.net/MediaInfo). See the [GPL v2 license](License.txt) and [upstream README](README.upstream.md). See [third-party notices and source information](NOTICE.md).

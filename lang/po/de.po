@@ -1,3 +1,4 @@
+# Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
@@ -785,12 +786,12 @@ msgid "Unregister file associations"
 msgstr "Dateizuordnungen entfernen"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:181
-msgid "Add mpv.net to Path environment variable"
-msgstr "mpv.net zur Umgebungsvariable Path hinzufügen"
+msgid "Add EddieFlashPlayer to Path environment variable"
+msgstr "EddieFlashPlayer zur Umgebungsvariable Path hinzufügen"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:182
-msgid "Remove mpv.net from Path environment variable"
-msgstr "mpv.net aus der Umgebungsvariablen 'Path' entfernen"
+msgid "Remove EddieFlashPlayer from Path environment variable"
+msgstr "EddieFlashPlayer aus der Umgebungsvariablen 'Path' entfernen"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:184
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:185
@@ -857,8 +858,8 @@ msgid "awesome-mpv"
 msgstr "awesome-mpv"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:199
-msgid "About mpv.net"
-msgstr "Über mpv.net"
+msgid "About EddieFlashPlayer"
+msgstr "Über EddieFlashPlayer"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:202
 msgid "Show Menu"
@@ -949,20 +950,20 @@ msgid "Error creating file associations."
 msgstr "Fehler beim Erstellen von Dateizuordnungen."
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:387
-msgid "mpv.net is already in the Path environment variable."
-msgstr "mpv.net ist bereits in der 'Path' Umgebungsvariable enthalten."
+msgid "EddieFlashPlayer is already in the Path environment variable."
+msgstr "EddieFlashPlayer ist bereits in der 'Path' Umgebungsvariable enthalten."
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:395
-msgid "mpv.net was successfully added to the Path environment variable."
-msgstr "mpv.net wurde erfolgreich zur 'Path' Umgebungsvariable hinzugefügt."
+msgid "EddieFlashPlayer was successfully added to the Path environment variable."
+msgstr "EddieFlashPlayer wurde erfolgreich zur 'Path' Umgebungsvariable hinzugefügt."
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:404
-msgid "mpv.net was not found in the Path environment variable."
-msgstr "mpv.net wurde nicht in der 'Path' Umgebungsvariable gefunden."
+msgid "EddieFlashPlayer was not found in the Path environment variable."
+msgstr "EddieFlashPlayer wurde nicht in der 'Path' Umgebungsvariable gefunden."
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:413
-msgid "mpv.net was successfully removed from the Path environment variable."
-msgstr "mpv.net wurde erfolgreich aus der 'Path' Umgebungsvariable entfernt."
+msgid "EddieFlashPlayer was successfully removed from the Path environment variable."
+msgstr "EddieFlashPlayer wurde erfolgreich aus der 'Path' Umgebungsvariable entfernt."
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:418
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:423

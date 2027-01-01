@@ -1,6 +1,7 @@
-﻿<Project>
+﻿<!-- Modified by EddieForAI for EddieFlashPlayer on 2027-01-01. -->
+<Project>
 	<PropertyGroup>
-		<Product>mpv.net</Product>
+		<Product>VideoPlayer</Product>
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
 </Project>

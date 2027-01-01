@@ -1,4 +1,5 @@
-﻿
+﻿// Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
+
 using System.Windows.Forms;
 using System.Threading;
 
@@ -37,6 +38,9 @@ static class Program
                 return;
             }
 
+            if (!EngineSetup.EnsureInstalled())
+                return;
+
             App.Init();
             Theme.Init();
             Mutex mutex = new Mutex(true, StringHelp.GetMD5Hash(App.ConfPath), out bool isFirst);
@@ -67,7 +71,7 @@ static class Program
                     }
                 }
 
-                Process[] procs = Process.GetProcessesByName("mpvnet");
+                Process[] procs = Process.GetProcessesByName("EddieFlashPlayer");
 
                 for (int i = 0; i < 20; i++)
                 {

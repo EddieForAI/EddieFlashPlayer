@@ -1,4 +1,5 @@
-﻿
+﻿// Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
+
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -36,6 +37,13 @@ public partial class ConfWindow : Window, INotifyPropertyChanged
     {
         InitializeComponent();
         DataContext = this;
+
+        // V0.5.2-R1 需求1：配置编辑器界面外壳中文化（gettext 机制，保留多语言切换）
+        Title = _("Config Editor");
+        SearchControl.HintText = _("Find a setting (Ctrl+F)");
+        MenuTextBlock.Text = _("Menu");
+        LocalizeContextMenu();
+
         LoadConf(Player.ConfPath);
         LoadConf(App.ConfPath);
         LoadLibplaceboConf();
@@ -43,15 +51,76 @@ public partial class ConfWindow : Window, INotifyPropertyChanged
         _initialContent = GetCompareString();
 
         if (string.IsNullOrEmpty(App.Settings.ConfigEditorSearch))
-            SearchText = "General:";
+            SearchText = FilterStrings.Count > 0 ? FilterStrings[0] + ":" : "";
         else
-            SearchText = App.Settings.ConfigEditorSearch;
+            SearchText = MapLegacyFilter(App.Settings.ConfigEditorSearch);
 
         foreach (var node in Nodes)
             SelectNodeFromSearchText(node);
 
         foreach (var node in Nodes)
             node.IsExpanded = true;
+    }
+
+    // V0.5.2-R1：旧版英文分类名 → 中文分类名（配置界面中文化后兼容历史搜索值）
+    static readonly Dictionary<string, string> LegacyDirectoryMap = new()
+    {
+        ["General"] = "常规",
+        ["Video"] = "视频",
+        ["Video/Render Options"] = "视频/渲染选项",
+        ["Video/Render Options/Scaling"] = "视频/渲染选项/缩放",
+        ["Video/libplacebo"] = "视频/libplacebo",
+        ["Video/libplacebo/Color Adjustment"] = "视频/libplacebo/色彩调整",
+        ["Video/libplacebo/Color Mapping"] = "视频/libplacebo/色彩映射",
+        ["Video/libplacebo/Debanding"] = "视频/libplacebo/去色带",
+        ["Video/libplacebo/HDR Peak Detection"] = "视频/libplacebo/HDR 峰值检测",
+        ["Video/libplacebo/Scaling"] = "视频/libplacebo/缩放",
+        ["Video/libplacebo/Sigmoidization"] = "视频/libplacebo/S 形曲线",
+        ["Video/Screenshot"] = "视频/截图",
+        ["Audio"] = "音频",
+        ["Subtitle"] = "字幕",
+        ["Window"] = "窗口",
+        ["Playback"] = "播放",
+        ["Program Behavior"] = "程序行为",
+        ["Input"] = "输入",
+        ["Appearance"] = "外观",
+        ["Cache"] = "缓存",
+        ["Demuxer"] = "解封装",
+    };
+
+    string MapLegacyFilter(string saved)
+    {
+        if (saved.EndsWith(":"))
+        {
+            string baseName = saved[..^1];
+
+            if (FilterStrings.Contains(baseName))
+                return saved;
+
+            if (LegacyDirectoryMap.TryGetValue(baseName, out string? mapped) &&
+                FilterStrings.Contains(mapped))
+                return mapped + ":";
+        }
+
+        return FilterStrings.Count > 0 ? FilterStrings[0] + ":" : saved;
+    }
+
+    void LocalizeContextMenu()
+    {
+        string[] headers =
+        {
+            _("Show EddieFlashPlayer options"),
+            _("Preview mpv.conf"),
+            _("Preview mpvnet.conf"),
+            _("Show mpv manual"),
+            _("Show mpv.net manual"),
+        };
+
+        int index = 0;
+
+        foreach (var item in MainContextMenu.Items.OfType<System.Windows.Controls.MenuItem>())
+            if (index < headers.Length)
+                item.Header = headers[index++];
     }
 
     public ObservableCollection<string> FilterStrings { get; } = new();
@@ -468,7 +537,8 @@ public partial class ConfWindow : Window, INotifyPropertyChanged
         Theme.UpdateWpfColors();
 
         if (_themeConf != GetThemeConf())
-            MessageBox.Show("Changed theme settings require mpv.net being restarted.", "Info");
+            MessageBox.Show(_("Changed theme settings require EddieFlashPlayer being restarted."),
+                _("Info"));
     }
 
     protected override void OnKeyDown(KeyEventArgs e)

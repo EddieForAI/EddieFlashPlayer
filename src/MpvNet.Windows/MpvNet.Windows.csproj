@@ -1,4 +1,5 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<!-- Modified by EddieForAI for EddieFlashPlayer on 2027-01-01. -->
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
@@ -6,13 +7,23 @@
 		<RootNamespace>MpvNet.Windows</RootNamespace>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<PublishSingleFile>true</PublishSingleFile>
-		<AssemblyName>mpvnet</AssemblyName>
+		<AssemblyName>EddieFlashPlayer</AssemblyName>
+		<Product>EddieFlashPlayer</Product>
+		<Company>EddieForAI</Company>
+		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 		<UseWPF>true</UseWPF>
 		<UseWindowsForms>true</UseWindowsForms>
-		<ApplicationIcon>mpv-icon.ico</ApplicationIcon>
-		<FileVersion>7.1.2.0</FileVersion>
-		<AssemblyVersion>7.1.2.0</AssemblyVersion>
-		<InformationalVersion>7.1.2.0</InformationalVersion>
+		<ApplicationIcon>EddieFlashPlayer.ico</ApplicationIcon>
+		<FileVersion>0.5.5.1</FileVersion>
+		<AssemblyVersion>0.5.5.1</AssemblyVersion>
+		<InformationalVersion>0.5.5-R1</InformationalVersion>
+		<!-- [V0.5.2-R4] 嵌入应用清单：此前 csproj 未引用 app.manifest，
+		     构建产物只含 SDK 默认清单（无 DPI 节），进程实际以
+		     SYSTEM-DPI-Aware 运行而非清单声明的 PerMonitorV2。
+		     非系统 DPI 显示器（如 100% 副屏）上进程坐标空间 =
+		     物理 ×(系统DPI/显示器DPI)，导致 GetWorkingArea 跨坐标
+		     相减、数字键缩放比例错误与窗口右移漂移（docs/19）。 -->
+		<ApplicationManifest>app.manifest</ApplicationManifest>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -23,7 +34,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Content Include="mpv-icon.ico" />
+		<Resource Include="EddieFlashPlayer.png" />
 	</ItemGroup>
 
 	<ItemGroup>

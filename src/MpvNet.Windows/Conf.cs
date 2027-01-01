@@ -1,4 +1,5 @@
-﻿
+﻿// Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
+
 using MpvNet.Extensions;
 
 namespace MpvNet.Windows;
@@ -33,7 +34,7 @@ public class Conf
                         opt.Name = it.Value;
 
                     if (opt.Name == optionSetting.Default)
-                        opt.Text = opt.Name + " (Default)";
+                        opt.Text = opt.Name + "（默认）";
 
                     opt.OptionSetting = optionSetting;
                     optionSetting.Options.Add(opt);
@@ -49,6 +50,10 @@ public class Conf
             baseSetting.Name = section.GetValue("name");
             baseSetting.File = section.GetValue("file");
             baseSetting.Directory = section.GetValue("directory");
+
+            // V0.5.2-R1：中文显示名（可选键；缺失时标题回退原始键名）
+            if (section.HasName("cname"))
+                baseSetting.ChineseName = section.GetValue("cname");
 
             if (section.HasName("help")) baseSetting.Help = section.GetValue("help");
             if (section.HasName("url")) baseSetting.URL = section.GetValue("url");

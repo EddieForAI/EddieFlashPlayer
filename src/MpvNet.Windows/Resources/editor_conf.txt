@@ -1,41 +1,74 @@
+# Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
 
 name = process-instance
+cname = 进程模式
 file = mpvnet
-directory = General
-help = Defines if more then one mpv.net process is allowed.\nMulti can alternatively be enabled by pressing the SHIFT key. (mpv.net option)
+directory = 常规
+help = 定义是否允许同时运行多个 mpv.net 进程。\n也可在启动时按住 SHIFT 键启用多进程。（mpv.net 选项）
 default = single
-option = multi   Create a new process everytime the shell starts mpv.net
-option = single  Force a single process everytime the shell starts mpv.net
-option = queue   Force a single process and add files to playlist
+option = multi   每次从 shell 启动 mpv.net 时都创建新进程
+option = single  每次从 shell 启动 mpv.net 时都强制使用单个进程
+option = queue   强制单个进程，并把文件加入播放列表
 
 name = recent-count
+cname = 最近文件数量
 file = mpvnet
-directory = General
-help = <int> Amount of recent files to be remembered. Default: 15 (mpv.net option)
+directory = 常规
+help = <int> 记住的最近文件数量。默认：15（mpv.net 选项）
 
 name = media-info
+cname = 媒体信息库
 file = mpvnet
-directory = General
-help = Usage of the media info library instead of mpv to retrieve media information. (mpv.net option)
+directory = 常规
+help = 使用 MediaInfo 库代替 mpv 获取媒体信息。（mpv.net 选项）
 default = yes
 option = yes
 option = no
 
-name = image-exts
-file = mpv
-directory = General
+name = playlist-display
+cname = 播放列表显示名称
+file = mpvnet
+directory = 常规
+help = 播放列表的显示名称模式。\nfilename：原始文件名（含扩展名，默认）；\ntitle：媒体内嵌标题（不存在时回退文件名）。\n切换后即时生效并持久保存；不影响播放、顺序与定位。\n不为获取标题对播放列表全文件做完整媒体扫描。
+default = filename
+option = filename  原始文件名（含扩展名）
+option = title     媒体内嵌标题（不存在时回退文件名）
+
+name = playlist-exclude-exts
+cname = 播放列表排除扩展名
+file = mpvnet
+directory = 播放
 width = 500
-help = Image file extentions to try to match when using --cover-art-auto, --autocreate-playlist or --directory-filter-types. By mpv.net used to create file associations and used by the auto-load-folder feature. Default: avif,bmp,gif,j2k,jp2,jpeg,jpg,jxl,png,svg,tga,tif,tiff,webp
+help = 目录展开与自动填充播放列表时排除的扩展名（逗号分隔，不区分大小写）。\n本产品为视频播放器：默认排除常见静态图像扩展名（与 mpv image-exts 同口径），图片不进播放列表。\n清空 = 不过滤。仅作用于目录展开/auto-load-folder/目录自动填充；明确选择的单个文件不受影响。\n修改后对之后的添加生效，不清空现有播放列表。\n默认：avif,bmp,gif,j2k,jp2,jpeg,jpg,jxl,png,svg,tga,tif,tiff,webp
+default = avif,bmp,gif,j2k,jp2,jpeg,jpg,jxl,png,svg,tga,tif,tiff,webp
+
+name = window-follow-video
+cname = 窗口尺寸跟随视频
+file = mpvnet
+directory = 窗口
+help = 播放视频时窗口视频显示区域设为视频原始尺寸（100%）：\n窗口大小跟随视频尺寸，而不是视频跟随窗口尺寸。\n屏幕放不下 100% 时窗口自动最大化。\n例外：窗口处于最大化时视频适应窗口大小；全屏时视频适应全屏尺寸。\n切换文件后生效（约 1 秒内收敛）；手动调整窗口尺寸会在下次切换文件时被跟随逻辑覆盖。\n默认：yes
+default = yes
+option = yes    窗口尺寸跟随视频（默认）
+option = no     窗口尺寸不跟随视频（沿用 start-size 记忆策略）
+
+name = image-exts
+cname = 图像文件扩展名
+file = mpv
+directory = 常规
+width = 500
+help = 使用 --cover-art-auto、--autocreate-playlist 或 --directory-filter-types 时尝试匹配的图像文件扩展名。mpv.net 用它创建文件关联，auto-load-folder 功能也使用它。默认：avif,bmp,gif,j2k,jp2,jpeg,jpg,jxl,png,svg,tga,tif,tiff,webp
 
 name = menu-syntax
+cname = 菜单语法
 file = mpvnet
-directory = General
-help = Used menu syntax for defining the context menu in input.conf.\nmpv.net by default uses '#menu:', uosc uses '#!' by default.
+directory = 常规
+help = input.conf 中定义右键菜单所用的菜单语法。\nmpv.net 默认使用 '#menu:'，uosc 默认使用 '#!'。
 
 name = video-sync
+cname = 视频同步
 file = mpv
-directory = General
-help = How the player synchronizes audio and video.\n\nFor more information visit:
+directory = 常规
+help = 播放器同步音频与视频的方式。\n\n更多信息访问：
 url = https://mpv.io/manual/master/#options-video-sync
 default = audio
 option = audio
@@ -48,69 +81,75 @@ option = display-desync
 option = desync
 
 name = debug-mode
+cname = 调试模式
 file = mpvnet
-directory = General
-help = Enable this only when a developer asks for it. (mpv.net option)
+directory = 常规
+help = 仅在开发者要求时启用。（mpv.net 选项）
 default = no
 option = yes
 option = no
 
 name = vo
+cname = 视频输出驱动
 file = mpv
-directory = Video
-help = Video output drivers to be used.\n\nFor more information visit:
+directory = 视频
+help = 使用的视频输出驱动。\n\n更多信息访问：
 url = https://mpv.io/manual/master/#video-output-drivers-vo
 default = info
-option = info      Choose the best mode automatically.
-option = gpu       General purpose, customizable, GPU-accelerated video output driver. It supports extended scaling methods, dithering, color management, custom shaders, HDR, and more.
-option = gpu-next  Experimental video renderer based on libplacebo. This supports almost the same set of features as --vo=gpu.
-option = direct3d  Video output driver that uses the Direct3D interface.
+option = info      自动选择最佳模式。
+option = gpu       通用、可定制、GPU 加速的视频输出驱动。支持扩展缩放方法、抖动、色彩管理、自定义 shader、HDR 等。
+option = gpu-next  基于 libplacebo 的实验性渲染器。支持与 --vo=gpu 几乎相同的功能集。
+option = direct3d  使用 Direct3D 接口的视频输出驱动。
 
 name = hwdec
+cname = 硬件解码
 file = mpv
-directory = Video
+directory = 视频
 url = https://mpv.io/manual/master/#options-hwdec
-help = Specify the hardware video decoding API that should be used if possible. Whether hardware decoding is actually done depends on the video codec. If hardware decoding is not possible, mpv will fall back on software decoding. Hardware decoding is disabled by default to maintain reliability. However, modern hardware should support hardware video decoding, reducing CPU usage and power consumption.\n\nFor more information visit:
+help = 指定尽可能使用的硬件视频解码 API。实际是否硬解取决于视频编码。若硬件解码不可用，mpv 会回退到软件解码。为保持可靠性，硬件解码默认禁用；现代硬件通常支持硬解，可降低 CPU 占用。\n\n更多信息访问：
 default = no
-option = no            always use software decoding
-option = auto          enable best hw decoder
-option = yes           exactly the same as auto
-option = auto-copy     enable best hw decoder with copy-back
-option = auto-safe     enable any whitelisted hw decoder
-option = dxva2         requires vo=gpu with gpu-context=d3d11, gpu-context=angle or gpu-context=dxinterop
-option = dxva2-copy    copies video back to system RAM
-option = d3d11va       requires vo=gpu with gpu-context=d3d11 or gpu-context=angle
-option = d3d11va-copy  copies video back to system RAM
-option = cuda          requires vo=gpu (Any platform CUDA is available)
-option = cuda-copy     copies video back to system RAM
-option = nvdec         requires vo=gpu (Any platform CUDA is available)
-option = nvdec-copy    copies video back to system RAM
+option = no            始终使用软件解码
+option = auto          启用最佳硬解码器
+option = yes           与 auto 完全相同
+option = auto-copy     启用最佳硬解码器并回拷到内存
+option = auto-safe     启用白名单中的任意硬解码器
+option = dxva2         需要 vo=gpu 且 gpu-context=d3d11、angle 或 dxinterop
+option = dxva2-copy    把视频回拷到系统内存
+option = d3d11va       需要 vo=gpu 且 gpu-context=d3d11 或 angle
+option = d3d11va-copy  把视频回拷到系统内存
+option = cuda          需要 vo=gpu（任意平台可用 CUDA）
+option = cuda-copy     把视频回拷到系统内存
+option = nvdec         需要 vo=gpu（任意平台可用 CUDA）
+option = nvdec-copy    把视频回拷到系统内存
 
 name = gpu-api
+cname = 图形 API
 file = mpv
-directory = Video/Render Options
-help = Controls which type of graphics APIs will be accepted.
+directory = 视频/渲染选项
+help = 控制接受哪种图形 API。
 default = auto
-option = auto    Use any available API. Note that the default GPU API used for this value is subject to change, and must not be relied upon. If a certain GPU API needs to be used, it must be explicitly specified
-option = d3d11   Allow only gpu-context=d3d11
-option = opengl  Allow only OpenGL (requires OpenGL 2.1+ or GLES 2.0+)
-option = vulkan  Allow only Vulkan
+option = auto    使用任意可用的 API。注意默认 GPU API 可能随版本变化，不应依赖。
+option = d3d11   仅允许 gpu-context=d3d11
+option = opengl  仅允许 OpenGL（需要 OpenGL 2.1+ 或 GLES 2.0+）
+option = vulkan  仅允许 Vulkan
 
 name = gpu-context
+cname = 图形上下文
 file = mpv
-directory = Video/Render Options
+directory = 视频/渲染选项
 default = auto
-option = auto       auto-select
-option = d3d11      Win32, with native Direct3D 11 rendering.
-option = angle      Direct3D11 through the OpenGL ES translation layer ANGLE. This supports almost everything the win backend does (if the ANGLE build is new enough).
+option = auto       自动选择
+option = d3d11      Win32，原生 Direct3D 11 渲染。
+option = angle      通过 OpenGL ES 转换层 ANGLE 的 Direct3D11。
 option = win        Win32/WGL
-option = dxinterop  (experimental) Win32, using WGL for rendering and Direct3D 9Ex for presentation. Works on Nvidia and AMD. Newer Intel chips with the latest drivers may also work.
+option = dxinterop  （实验性）Win32，使用 WGL 渲染与 Direct3D 9Ex 呈现。
 option = winvk      VK_KHR_win32_surface
 
 name = scale
+cname = 放大缩放算法
 file = mpv
-directory = Video/Render Options/Scaling
-help = The GPU renderer filter function to use when upscaling video. There are some more filters, but most are not as useful. For a complete list, pass help as value, e.g.: mpv --scale=help
+directory = 视频/渲染选项/缩放
+help = GPU 渲染器放大视频时使用的滤波函数。还有一些其他滤波器，但大多不太有用。完整列表可传 help 作为值，例如：mpv --scale=help
 url = https://mpv.io/manual/master/#options-scale
 default = lanczos
 option = bilinear
@@ -122,9 +161,10 @@ option = mitchell
 option = oversample
 
 name = cscale
+cname = 色度缩放算法
 file = mpv
-directory = Video/Render Options/Scaling
-help = As scale, but for interpolating chroma information. If the image is not subsampled, this option is ignored entirely.
+directory = 视频/渲染选项/缩放
+help = 与 scale 相同，但用于插值色度信息。若图像未子采样，此选项被完全忽略。
 url = https://mpv.io/manual/master/#options-cscale
 default = bilinear
 option = bilinear
@@ -136,9 +176,10 @@ option = mitchell
 option = oversample
 
 name = dscale
+cname = 缩小缩放算法
 file = mpv
-directory = Video/Render Options/Scaling
-help = Like scale, but apply these filters on downscaling instead. \nIf no option is selected, it will keep the same with the upscaler.
+directory = 视频/渲染选项/缩放
+help = 与 scale 相同，但这些滤波器用于缩小。\n若未选择选项，则与放大算法保持一致。
 url = https://mpv.io/manual/master/#options-dscale
 default = lanczos
 option = bilinear
@@ -150,42 +191,47 @@ option = mitchell
 option = oversample
 
 name = correct-downscaling
+cname = 缩小滤波修正
 file = mpv
-directory = Video/Render Options/Scaling
-help = When using convolution based filters, extend the filter size when downscaling. Increases quality, but reduces performance while downscaling.\n\nThis will perform slightly sub-optimally for anamorphic video (but still better than without it) since it will extend the size to match only the milder of the scale factors between the axes.
+directory = 视频/渲染选项/缩放
+help = 使用卷积类滤波时，缩小时扩展滤波器尺寸。提高质量，但降低缩小性能。\n\n对各向异性视频会略微次优（但仍优于关闭），因为尺寸只按两轴中较缓的缩放系数扩展。
 default = no
 option = yes
 option = no
 
 name = sigmoid-upscaling
+cname = 放大 S 形曲线
 file = mpv
-directory = Video/Render Options/Scaling
-help = When upscaling, use a sigmoidal color transform to avoid emphasizing ringing artifacts. This also implies linear-scaling.
+directory = 视频/渲染选项/缩放
+help = 放大时使用 S 形色彩变换，避免强调振铃伪影。同时隐含线性缩放。
 default = no
 option = yes
 option = no
 
 name = dither-depth
+cname = 抖动位深
 file = mpv
-directory = Video/Render Options
-help = Set dither target depth to N. Note that the depth of the connected video display device cannot be detected. Often, LCD panels will do dithering on their own, which conflicts with this option and leads to ugly output.
+directory = 视频/渲染选项
+help = 设置抖动目标位深为 N。注意无法检测显示设备的位深。LCD 面板常自行抖动，与此选项冲突会导致难看输出。
 default = no
-option = no    Disable any dithering done by mpv.
-option = auto  Automatic selection. If output bit depth cannot be detected, 8 bits per component are assumed.
-option = 8     Dither to 8 bit output.
-option = 10    Dither to 10 bit output.
+option = no    禁用 mpv 的全部抖动。
+option = auto  自动选择。若无法检测输出位深，按每分量 8 位假设。
+option = 8     抖动到 8 位输出。
+option = 10    抖动到 10 位输出。
 
 name = deband
+cname = 去色带
 file = mpv
-directory = Video/Render Options
-help = Enable the debanding algorithm. This greatly reduces the amount of visible banding, blocking and other quantization artifacts, at the expense of very slightly blurring some of the finest details. In practice, it's virtually always an improvement - the only reason to disable it would be for performance.
+directory = 视频/渲染选项
+help = 启用去色带算法。大幅减少可见的色带、色块及其他量化伪影，代价是极轻微模糊最精细细节。实践中几乎总是改善——唯一关闭理由是性能。
 default = no
 option = yes
 option = no
 
 name = hdr-compute-peak
+cname = HDR 峰值计算
 file = mpv
-directory = Video/Render Options
+directory = 视频/渲染选项
 url = https://mpv.io/manual/master/#options-hdr-compute-peak
 default = auto
 option = auto
@@ -193,303 +239,343 @@ option = yes
 option = no
 
 name = allow-delayed-peak-detect
+cname = 允许延迟峰值检测
 file = mpv
-directory = Video/Render Options
+directory = 视频/渲染选项
 url = https://mpv.io/manual/master/#options-allow-delayed-peak-detect
 default = yes
 option = yes
 option = no
 
 name = d3d11va-zero-copy
+cname = D3D11VA 零拷贝
 file = mpv
-directory = Video/Render Options
+directory = 视频/渲染选项
 url = https://mpv.io/manual/master/#options-d3d11va-zero-copy
 default = no
 option = yes
 option = no
 
 name = background
+cname = 窗口背景颜色
 file = mpv
-directory = Video/Render Options
-help = Color used to draw parts of the mpv window not covered by video. See the --sub-color option for how colors are defined.
+directory = 视频/渲染选项
+help = 绘制 mpv 窗口中视频未覆盖部分的颜色。颜色定义方式见 --sub-color 选项。
 
 name = libplacebo-opts
+cname = libplacebo 附加选项
 file = mpv
-directory = Video/Render Options
-help = Passes extra raw option to the libplacebo rendering backend (used by --vo=gpu-next). May override the effects of any other options set using the normal options system.
+directory = 视频/渲染选项
+help = 向 libplacebo 渲染后端（--vo=gpu-next 使用）传递额外原始选项。可能覆盖常规选项系统设置的效果。
 
 name = preset
+cname = libplacebo 预设
 file = libplacebo
-directory = Video/libplacebo
-help = Override all libplacebo options by the values from the given preset.
+directory = 视频/libplacebo
+help = 用给定预设的值覆盖全部 libplacebo 选项。
 url = https://libplacebo.org/options/#presetdefaultfasthigh_quality
 default = default
-option = default  Default settings, tuned to provide a balance of performance and quality.
-option = fast  Disable all advanced rendering, equivalent to passing no to every option.
-option = high_quality  Reset all everything to high quality presets (where available).
+option = default  默认设置，在性能与质量之间取得平衡。
+option = fast  关闭全部高级渲染，等价于把每个选项设为 no。
+option = high_quality  把所有选项重置为高质量预设（如有）。
 
 name = upscaler
+cname = 放大算法
 file = libplacebo
-directory = Video/libplacebo/Scaling
-help = Sets the filter used for upscaling.
+directory = 视频/libplacebo/缩放
+help = 设置放大使用的滤波算法。
 url = https://libplacebo.org/options/#upscalerfilter
 option-name-width = 135
 default = lanczos
-option = none  No filter, only use basic GPU texture sampling.
-option = nearest  Nearest-neighbour (box) sampling (very fast).
-option = bilinear  Bilinear sampling (very fast).
-option = oversample  Aspect-ratio preserving nearest neighbour sampling (very fast).
-option = bicubic  Bicubic interpolation (fast).
-option = gaussian  Gaussian smoothing (fast).
-option = catmull_rom  Catmull-Rom cubic spline.
-option = lanczos  Lanczos reconstruction.
-option = ewa_lanczos  EWA Lanczos ("Jinc") reconstruction (slow).
-option = ewa_lanczossharp  Sharpened version of ewa_lanczos (slow).
-option = ewa_lanczos4sharpest  Very sharp version of ewa_lanczos, with anti-ringing (very slow).
+option = none  无滤波，仅使用基本 GPU 纹理采样。
+option = nearest  最近邻（盒式）采样（极快）。
+option = bilinear  双线性采样（极快）。
+option = oversample  保持宽高比的最近邻采样（极快）。
+option = bicubic  双三次插值（快）。
+option = gaussian  高斯平滑（快）。
+option = catmull_rom  Catmull-Rom 三次样条。
+option = lanczos  Lanczos 重建。
+option = ewa_lanczos  EWA Lanczos（"Jinc"）重建（慢）。
+option = ewa_lanczossharp  ewa_lanczos 的锐化版本（慢）。
+option = ewa_lanczos4sharpest  非常锐利的 ewa_lanczos 版本，带抗振铃（极慢）。
 
 name = downscaler
+cname = 缩小算法
 file = libplacebo
-directory = Video/libplacebo/Scaling
-help = Sets the filter used for downscaling. The most relevant options, roughly ordered from fastest to slowest.
+directory = 视频/libplacebo/缩放
+help = 设置缩小使用的滤波算法。最相关的选项，大致按从快到慢排序。
 default = hermite
-option = none         Use the same filter as specified for upscaler
-option = box          Box averaging (very fast)
-option = hermite      Hermite-weighted averaging (fast)
-option = bilinear     Bilinear (triangle) averaging (fast)
-option = bicubic      Bicubic interpolation (fast)
-option = gaussian     Gaussian smoothing (fast)
-option = catmull_rom  Catmull-Rom cubic spline
-option = mitchell     Mitchell-Netravalia cubic spline
-option = lanczos      Lanczos reconstruction
+option = none         使用与 upscaler 相同的滤波
+option = box          盒式平均（极快）
+option = hermite      Hermite 加权平均（快）
+option = bilinear     双线性（三角）平均（快）
+option = bicubic      双三次插值（快）
+option = gaussian     高斯平滑（快）
+option = catmull_rom  Catmull-Rom 三次样条
+option = mitchell     Mitchell-Netravali 三次样条
+option = lanczos      Lanczos 重建
 
 name = plane_upscaler
+cname = 平面放大算法
 file = libplacebo
-directory = Video/libplacebo/Scaling
-help = Override the filter used for upscaling planes, e.g. chroma/alpha. If set to none, use the same setting as upscaler, respectively.
+directory = 视频/libplacebo/缩放
+help = 覆盖平面（如色度/Alpha）放大使用的滤波。设为 none 时分别沿用 upscaler 的设置。
 default = none
-option = none         Use the same filter as specified for upscaler
-option = box          Box averaging (very fast)
-option = hermite      Hermite-weighted averaging (fast)
-option = bilinear     Bilinear (triangle) averaging (fast)
-option = bicubic      Bicubic interpolation (fast)
-option = gaussian     Gaussian smoothing (fast)
-option = catmull_rom  Catmull-Rom cubic spline
-option = mitchell     Mitchell-Netravalia cubic spline
-option = lanczos      Lanczos reconstruction
+option = none         使用与 upscaler 相同的滤波
+option = box          盒式平均（极快）
+option = hermite      Hermite 加权平均（快）
+option = bilinear     双线性（三角）平均（快）
+option = bicubic      双三次插值（快）
+option = gaussian     高斯平滑（快）
+option = catmull_rom  Catmull-Rom 三次样条
+option = mitchell     Mitchell-Netravali 三次样条
+option = lanczos      Lanczos 重建
 
 name = plane_downscaler
+cname = 平面缩小算法
 file = libplacebo
-directory = Video/libplacebo/Scaling
-help = Override the filter used for downscaling planes, e.g. chroma/alpha. If set to none, use the same setting as downscaler, respectively.
+directory = 视频/libplacebo/缩放
+help = 覆盖平面（如色度/Alpha）缩小使用的滤波。设为 none 时分别沿用 downscaler 的设置。
 default = none
-option = none         Use the same filter as specified for upscaler
-option = box          Box averaging (very fast)
-option = hermite      Hermite-weighted averaging (fast)
-option = bilinear     Bilinear (triangle) averaging (fast)
-option = bicubic      Bicubic interpolation (fast)
-option = gaussian     Gaussian smoothing (fast)
-option = catmull_rom  Catmull-Rom cubic spline
-option = mitchell     Mitchell-Netravalia cubic spline
-option = lanczos      Lanczos reconstruction
+option = none         使用与 downscaler 相同的滤波
+option = box          盒式平均（极快）
+option = hermite      Hermite 加权平均（快）
+option = bilinear     双线性（三角）平均（快）
+option = bicubic      双三次插值（快）
+option = gaussian     高斯平滑（快）
+option = catmull_rom  Catmull-Rom 三次样条
+option = mitchell     Mitchell-Netravali 三次样条
+option = lanczos      Lanczos 重建
 
 name = frame_mixer
+cname = 帧混合算法
 file = libplacebo
-directory = Video/libplacebo/Scaling
-help = Sets the filter used for frame mixing (temporal interpolation). Roughly ordered from fastest to slowest.
+directory = 视频/libplacebo/缩放
+help = 设置帧混合（时间插值）使用的滤波。大致按从快到慢排序。
 default = oversample
-option = none        Disable frame mixing, show nearest frame to target PTS
-option = oversample  Oversampling, only mix "edge" frames while preserving FPS
-option = hermite     Hermite-weighted frame mixing
-option = linear      Linear frame mixing
-option = cubic       Cubic B-spline frame mixing
+option = none        关闭帧混合，显示最接近目标 PTS 的帧
+option = oversample  过采样，仅在保持 FPS 时混合"边缘"帧
+option = hermite     Hermite 加权帧混合
+option = linear      线性帧混合
+option = cubic       三次 B 样条帧混合
 
 name = antiringing_strength
+cname = 抗振铃强度
 file = libplacebo
-directory = Video/libplacebo/Scaling
-help = <0.0..1.0> Antiringing strength to use for all filters. A value of 0.0 disables antiringing, and a value of 1.0 enables full-strength antiringing. Defaults to 0.0.
+directory = 视频/libplacebo/缩放
+help = <0.0..1.0> 所有滤波使用的抗振铃强度。0.0 关闭抗振铃，1.0 为全强度。默认 0.0。
 
 name = deband
+cname = 去色带·libplacebo
 file = libplacebo
-directory = Video/libplacebo/Debanding
-help = Enables debanding using libplacebo.
+directory = 视频/libplacebo/去色带
+help = 启用 libplacebo 去色带。
 default = no
 option = yes
 option = no
 
 name = deband_preset
+cname = 去色带预设
 file = libplacebo
-directory = Video/libplacebo/Debanding
-help = Overrides the value of all options in this section by their default values from the given preset.
+directory = 视频/libplacebo/去色带
+help = 用给定预设的默认值覆盖本节全部选项的值。
 default = none
 option = none
 option = default
 
 name = deband_iterations
+cname = 去色带迭代次数
 file = libplacebo
-directory = Video/libplacebo/Debanding
-help = <0..16> The number of debanding steps to perform per sample. Each step reduces a bit more banding, but takes time to compute. Note that the strength of each step falls off very quickly, so high numbers (>4) are practically useless. Defaults to 1.
+directory = 视频/libplacebo/去色带
+help = <0..16> 每样本执行的去色带步数。每步进一步减少色带，但需要计算时间。注意每步强度衰减很快，高值（>4）实际无用。默认 1。
 
 name = deband_threshold
+cname = 去色带阈值
 file = libplacebo
-directory = Video/libplacebo/Debanding
-help = <0.0..1000.0> The debanding filter's cut-off threshold. Higher numbers increase the debanding strength dramatically, but progressively diminish image details. Defaults to 3.0.
+directory = 视频/libplacebo/去色带
+help = <0.0..1000.0> 去色带滤波的截止阈值。数值越大去色带强度显著增加，但图像细节逐步损失。默认 3.0。
 
 name = deband_radius
+cname = 去色带半径
 file = libplacebo
-directory = Video/libplacebo/Debanding
-help = <0.0..1000.0> The debanding filter's initial radius. The radius increases linearly for each iteration. A higher radius will find more gradients, but a lower radius will smooth more aggressively. Defaults to 16.0.
+directory = 视频/libplacebo/去色带
+help = <0.0..1000.0> 去色带滤波的初始半径。半径随每次迭代线性增加。半径 higher 会找到更多梯度，较低半径平滑更激进。默认 16.0。
 
 name = deband_grain
+cname = 去色带颗粒
 file = libplacebo
-directory = Video/libplacebo/Debanding
-help = <0.0..1000.0> Add some extra noise to the image. This significantly helps cover up remaining quantization artifacts. Higher numbers add more noise. Defaults to 4.0, which is very mild.
+directory = 视频/libplacebo/去色带
+help = <0.0..1000.0> 向图像添加额外噪声，显著帮助掩盖剩余量化伪影。数值越大噪声越多。默认 4.0（非常轻微）。
 
 name = sigmoid
+cname = S 形曲线·libplacebo
 file = libplacebo
-directory = Video/libplacebo/Sigmoidization
-help = Enables sigmoidization.
+directory = 视频/libplacebo/S 形曲线
+help = 启用 S 形曲线变换。
 default = yes
 option = yes
 option = no
 
 name = sigmoid_preset
+cname = S 形曲线预设
 file = libplacebo
-directory = Video/libplacebo/Sigmoidization
-help = Overrides the value of all options in this section by their default values from the given preset.
+directory = 视频/libplacebo/S 形曲线
+help = 用给定预设的默认值覆盖本节全部选项的值。
 default = none
 option = none
 option = default
 
 name = sigmoid_center
+cname = S 形曲线中心
 file = libplacebo
-directory = Video/libplacebo/Sigmoidization
-help = <0.0..1.0> The center (bias) of the sigmoid curve. Defaults to 0.75.
+directory = 视频/libplacebo/S 形曲线
+help = <0.0..1.0> S 形曲线的中心（偏置）。默认 0.75。
 
 name = sigmoid_slope
+cname = S 形曲线斜率
 file = libplacebo
-directory = Video/libplacebo/Sigmoidization
-help = <1.0..20.0> The slope (steepness) of the sigmoid curve. Defaults to 6.5.
+directory = 视频/libplacebo/S 形曲线
+help = <1.0..20.0> S 形曲线的斜率（陡峭度）。默认 6.5。
 
 name = color_adjustment
+cname = 色彩调整
 file = libplacebo
-directory = Video/libplacebo/Color Adjustment
-help = Enables color adjustment.
+directory = 视频/libplacebo/色彩调整
+help = 启用色彩调整。
 default = yes
 option = yes
 option = no
 
 name = color_adjustment_preset
+cname = 色彩调整预设
 file = libplacebo
-directory = Video/libplacebo/Color Adjustment
-help = Overrides the value of all options in this section by their default values from the given preset.
+directory = 视频/libplacebo/色彩调整
+help = 用给定预设的默认值覆盖本节全部选项的值。
 default = none
 option = none
 option = neutral
 
 name = brightness
+cname = 亮度·libplacebo
 file = libplacebo
-directory = Video/libplacebo/Color Adjustment
-help = <-1.0..1.0> Brightness boost. Adds a constant bias onto the source luminance signal. 0.0 = neutral, 1.0 = solid white, -1.0 = solid black. Defaults to 0.0.
+directory = 视频/libplacebo/色彩调整
+help = <-1.0..1.0> 亮度提升。向源亮度信号加恒定偏置。0.0=中性，1.0=纯白，-1.0=纯黑。默认 0.0。
 
 name = contrast
+cname = 对比度·libplacebo
 file = libplacebo
-directory = Video/libplacebo/Color Adjustment
-help = <0.0..100.0> Contrast gain. Multiplies the source luminance signal by a constant factor. 1.0 = neutral, 0.0 = solid black. Defaults to 1.0.
+directory = 视频/libplacebo/色彩调整
+help = <0.0..100.0> 对比度增益。源亮度信号乘恒定系数。1.0=中性，0.0=纯黑。默认 1.0。
 
 name = saturation
+cname = 饱和度·libplacebo
 file = libplacebo
-directory = Video/libplacebo/Color Adjustment
-help = <0.0..100.0> Saturation gain. Multiplies the source chromaticity signal by a constant factor. 1.0 = neutral, 0.0 = grayscale. Defaults to 1.0.
+directory = 视频/libplacebo/色彩调整
+help = <0.0..100.0> 饱和度增益。源色度信号乘恒定系数。1.0=中性，0.0=灰度。默认 1.0。
 
 name = hue
+cname = 色调·libplacebo
 file = libplacebo
-directory = Video/libplacebo/Color Adjustment
-help = <angle> Hue shift. Corresponds to a rotation of the UV subvector around the neutral axis. Specified in radians. Defaults to 0.0 (neutral).
+directory = 视频/libplacebo/色彩调整
+help = <angle> 色调偏移。对应 UV 子向量绕中性轴的旋转，以弧度表示。默认 0.0（中性）。
 
 name = gamma
+cname = Gamma·libplacebo
 file = libplacebo
-directory = Video/libplacebo/Color Adjustment
-help = <0.0..100.0> Gamma lift. Subjectively brightnes or darkens the scene while preserving overall contrast. 1.0 = neutral, 0.0 = solid black. Defaults to 1.0.
+directory = 视频/libplacebo/色彩调整
+help = <0.0..100.0> Gamma 提升。主观提亮或压暗画面同时保持整体对比。1.0=中性，0.0=纯黑。默认 1.0。
 
 name = temperature
+cname = 色温·libplacebo
 file = libplacebo
-directory = Video/libplacebo/Color Adjustment
-help = <-1.143..5.286> Color temperature shift. Relative to 6500 K, a value of 0.0 gives you 6500 K (no change), a value of -1.0 gives you 3000 K, and a value of 1.0 gives you 10000 K. Defaults to 0.0.
+directory = 视频/libplacebo/色彩调整
+help = <-1.143..5.286> 色温偏移。相对 6500 K：0.0=6500 K（无变化），-1.0=3000 K，1.0=10000 K。默认 0.0。
 
 name = peak_detect
+cname = HDR 峰值检测
 file = libplacebo
-directory = Video/libplacebo/HDR Peak Detection
-help = Enables HDR peak detection.
+directory = 视频/libplacebo/HDR 峰值检测
+help = 启用 HDR 峰值检测。
 default = yes
 option = yes
 option = no
 
 name = peak_detection_preset
+cname = 峰值检测预设
 file = libplacebo
-directory = Video/libplacebo/HDR Peak Detection
-help = Overrides the value of all options in this section by their default values from the given preset. high_quality also enables frame histogram measurement.
+directory = 视频/libplacebo/HDR 峰值检测
+help = 用给定预设的默认值覆盖本节全部选项的值。high_quality 还启用帧直方图测量。
 default = none
 option = none
 option = default
 option = high_quality
 
 name = peak_smoothing_period
+cname = 峰值平滑周期
 file = libplacebo
-directory = Video/libplacebo/HDR Peak Detection
-help = <0.0..1000.0> Smoothing coefficient for the detected values.
+directory = 视频/libplacebo/HDR 峰值检测
+help = <0.0..1000.0> 检测值的平滑系数。
 url = https://libplacebo.org/options/#peak_smoothing_period0010000
 
 name = scene_threshold_low
+cname = 场景阈值·低
 file = libplacebo
-directory = Video/libplacebo/HDR Peak Detection
+directory = 视频/libplacebo/HDR 峰值检测
 url = https://libplacebo.org/options/#scene_threshold_low001000-scene_threshold_high001000
 
 name = scene_threshold_high
+cname = 场景阈值·高
 file = libplacebo
-directory = Video/libplacebo/HDR Peak Detection
+directory = 视频/libplacebo/HDR 峰值检测
 url = https://libplacebo.org/options/#scene_threshold_low001000-scene_threshold_high001000
 
 name = peak_percentile
+cname = 峰值百分位
 file = libplacebo
-directory = Video/libplacebo/HDR Peak Detection
-help = <0.0..100.0> Which percentile of the input image brightness histogram to consider as the true peak of the scene.
+directory = 视频/libplacebo/HDR 峰值检测
+help = <0.0..100.0> 取输入图像亮度直方图的哪个百分位作为场景真实峰值。
 url = https://libplacebo.org/options/#peak_percentile001000
 
 name = black_cutoff
+cname = 黑场截止
 file = libplacebo
-directory = Video/libplacebo/HDR Peak Detection
-help = <0.0..100.0> Black cutoff strength.
+directory = 视频/libplacebo/HDR 峰值检测
+help = <0.0..100.0> 黑场截止强度。
 url = https://libplacebo.org/options/#black_cutoff001000
 
 name = allow_delayed_peak
+cname = 允许延迟峰值
 file = libplacebo
-directory = Video/libplacebo/HDR Peak Detection
-help = Allows the peak detection result to be delayed by up to a single frame, which can sometimes improve throughput, at the cost of introducing the possibility of 1-frame flickers on transitions.
+directory = 视频/libplacebo/HDR 峰值检测
+help = 允许峰值检测结果延迟最多一帧，有时可提高吞吐，代价是切换时可能出现 1 帧闪烁。
 default = no
 option = yes
 option = no
 
 name = color_map
+cname = 色彩映射
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Enables the use of these color mapping settings. Disabling this option does not disable color mapping, it just means "use the default options for everything".
+directory = 视频/libplacebo/色彩映射
+help = 启用这些色彩映射设置。关闭并不禁用色彩映射，只是"全部使用默认选项"。
 default = yes
 option = yes
 option = no
 
 name = color_map_preset
+cname = 色彩映射预设
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Overrides the value of all options in this section by their default values from the given preset. high_quality also enables HDR contrast recovery.
+directory = 视频/libplacebo/色彩映射
+help = 用给定预设的默认值覆盖本节全部选项的值。high_quality 还启用 HDR 对比度恢复。
 default = none
 option = none
 option = default
 option = high_quality
 
 name = gamut_mapping
+cname = 色域映射
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Gamut mapping function to use to handle out-of-gamut colors, including colors which are out-of-gamut as a consequence of tone mapping.
+directory = 视频/libplacebo/色彩映射
+help = 处理超色域颜色（含色调映射导致超色域）使用的色域映射函数。
 default = perceptual
 option = clip
 option = perceptual
@@ -503,65 +589,76 @@ option = highlight
 option = linear
 
 name = perceptual_deadzone
+cname = 感知映射死区
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0.0..1.0> (Relative) chromaticity protection zone for perceptual mapping. Defaults to 0.30.
+directory = 视频/libplacebo/色彩映射
+help = <0.0..1.0> 感知映射的（相对）色度保护区。默认 0.30。
 
 name = perceptual_strength
+cname = 感知映射强度
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0.0..1.0> Strength of the perceptual saturation mapping component. Defaults to 0.80.
+directory = 视频/libplacebo/色彩映射
+help = <0.0..1.0> 感知饱和度映射分量强度。默认 0.80。
 
 name = colorimetric_gamma
+cname = 色度 Gamma
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0.0..10.0> I vs C curve gamma to use for colorimetric clipping (relative, absolute and darken). Defaults to 1.80.
+directory = 视频/libplacebo/色彩映射
+help = <0.0..10.0> 色度裁剪（relative、absolute、darken）使用的 I 对 C 曲线 Gamma。默认 1.80。
 
 name = softclip_knee
+cname = 软裁剪拐点
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0.0..1.0> Knee point to use for soft-clipping methods (perceptual, softclip). Defaults to 0.70.
+directory = 视频/libplacebo/色彩映射
+help = <0.0..1.0> 软裁剪方法（perceptual、softclip）使用的拐点。默认 0.70。
 
 name = softclip_desat
+cname = 软裁剪去饱和
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0.0..1.0> Desaturation strength for softclip. Defaults to 0.35.
+directory = 视频/libplacebo/色彩映射
+help = <0.0..1.0> softclip 的去饱和强度。默认 0.35。
 
 name = lut3d_size_I
+cname = 3DLUT 尺寸·I
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0..1024> Gamut mapping 3DLUT size. Setting a dimension to 0 picks the default value. Defaults to 48.
+directory = 视频/libplacebo/色彩映射
+help = <0..1024> 色域映射 3DLUT 尺寸。某维设为 0 取默认值。默认 48。
 
 name = lut3d_size_C
+cname = 3DLUT 尺寸·C
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0..1024> Gamut mapping 3DLUT size. Setting a dimension to 0 picks the default value. Defaults to 32.
+directory = 视频/libplacebo/色彩映射
+help = <0..1024> 色域映射 3DLUT 尺寸。某维设为 0 取默认值。默认 32。
 
 name = lut3d_size_h
+cname = 3DLUT 尺寸·H
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0..1024> Gamut mapping 3DLUT size. Setting a dimension to 0 picks the default value. Defaults to 256.
+directory = 视频/libplacebo/色彩映射
+help = <0..1024> 色域映射 3DLUT 尺寸。某维设为 0 取默认值。默认 256。
 
 name = lut3d_tricubic
+cname = 3DLUT 三立方插值
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Use higher quality, but slower, tricubic interpolation for gamut mapping 3DLUTs. May substantially improve the 3DLUT gamut mapping accuracy, in particular at smaller 3DLUT sizes. Shouldn't have much effect at the default size.
+directory = 视频/libplacebo/色彩映射
+help = 色域映射 3DLUT 使用更高质量但更慢的三立方插值。可显著提升 3DLUT 色域映射精度，尤其在小尺寸 3DLUT 时。默认尺寸下影响不大。
 default = no
 option = yes
 option = no
 
 name = gamut_expansion
+cname = 色域扩展
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = If enabled, allows the gamut mapping function to expand the gamut, in cases where the target gamut exceeds that of the source. If disabled, the source gamut will never be enlarged, even when using a gamut mapping function capable of bidirectional mapping.
+directory = 视频/libplacebo/色彩映射
+help = 启用后允许色域映射函数在目标色域大于源色域时扩展色域。关闭时源色域永不放大，即使用支持双向映射的函数。
 default = no
 option = yes
 option = no
 
 name = tone_mapping
+cname = 色调映射
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Tone mapping function to use for adapting between difference luminance ranges, including black point adaptation.
+directory = 视频/libplacebo/色彩映射
+help = 在不同亮度范围之间适配（含黑点适配）使用的色调映射函数。
 default = spline
 option = clip
 option = spline
@@ -577,72 +674,85 @@ option = linear
 option = linearlight
 
 name = knee_adaptation
+cname = 拐点自适应
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
+directory = 视频/libplacebo/色彩映射
 url = https://libplacebo.org/options/#tone-mapping-constants
 
 name = knee_minimum
+cname = 拐点最小值
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0.0..0.5> Configures the knee point minimum as a percentage of the PQ luminance range. Provides a hard limit on the knee point chosen by knee_adaptation. Defaults to 0.1.
+directory = 视频/libplacebo/色彩映射
+help = <0.0..0.5> 拐点最小值（PQ 亮度范围百分比）。为 knee_adaptation 选择的拐点提供硬下限。默认 0.1。
 
 name = knee_maximum
+cname = 拐点最大值
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0.5..1.0> Configures the knee point maximum as a percentage of the PQ luminance range. Provides a hard limit on the knee point chosen by knee_adaptation. Defaults to 0.8.
+directory = 视频/libplacebo/色彩映射
+help = <0.5..1.0> 拐点最大值（PQ 亮度范围百分比）。为 knee_adaptation 选择的拐点提供硬上限。默认 0.8。
 
 name = knee_default
+cname = 拐点默认值
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0.0..1.0> Default knee point to use in the absence of source scene average metadata. Normally, this is ignored in favor of picking the knee point as the (relative) source scene average brightness level. Defaults to 0.4.
+directory = 视频/libplacebo/色彩映射
+help = <0.0..1.0> 缺少源场景平均元数据时使用的默认拐点。通常忽略此值而选（相对）源场景平均亮度为拐点。默认 0.4。
 
 name = knee_offset
+cname = 拐点偏移
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0.5..2.0> Knee point offset (for bt2390 only). Note that a value of 0.5 is the spec-defined default behavior, which differs from the libplacebo default of 1.0.
+directory = 视频/libplacebo/色彩映射
+help = <0.5..2.0> 拐点偏移（仅 bt2390）。注意 0.5 为规范定义的默认行为，与 libplacebo 默认 1.0 不同。
 
 name = slope_tuning
+cname = 斜率调节
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
+directory = 视频/libplacebo/色彩映射
 url = https://libplacebo.org/options/#tone-mapping-constants
 
 name = slope_offset
+cname = 斜率偏移
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
+directory = 视频/libplacebo/色彩映射
 url = https://libplacebo.org/options/#tone-mapping-constants
 
 name = spline_contrast
+cname = 样条对比度
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
+directory = 视频/libplacebo/色彩映射
 url = https://libplacebo.org/options/#tone-mapping-constants
 
 name = reinhard_contrast
+cname = Reinhard 对比度
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0.0..1.0> For the reinhard function, this specifies the local contrast coefficient at the display peak. Essentially, a value of 0.5 implies that the reference white will be about half as bright as when clipping. Defaults to 0.5.
+directory = 视频/libplacebo/色彩映射
+help = <0.0..1.0> reinhard 函数在显示峰值处的局部对比系数。0.5 意味着参考白色亮度约为裁剪时的一半。默认 0.5。
 
 name = linear_knee
+cname = 线性拐点
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0.0..1.0> For legacy functions (mobius, gamma) which operate on linear light, this directly sets the corresponding knee point. Defaults to 0.3.
+directory = 视频/libplacebo/色彩映射
+help = <0.0..1.0>  legacy 线性光函数（mobius、gamma）直接设置对应拐点。默认 0.3。
 
 name = exposure
+cname = 曝光
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0.0..10.0> For linear methods (linear, linearlight), this controls the linear exposure/gain applied to the image. Defaults to 1.0.
+directory = 视频/libplacebo/色彩映射
+help = <0.0..10.0> 线性方法（linear、linearlight）施加到图像的线性曝光/增益。默认 1.0。
 
 name = inverse_tone_mapping
+cname = 逆向色调映射
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = If enabled, and supported by the given tone mapping function, will perform inverse tone mapping to expand the dynamic range of a signal. libplacebo is not liable for any HDR-induced eye damage.
+directory = 视频/libplacebo/色彩映射
+help = 启用且给定色调映射函数支持时，执行逆向色调映射以扩展信号动态范围。
 default = no
 option = yes
 option = no
 
 name = tone_map_metadata
+cname = 色调映射元数据
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Data source to use when tone-mapping. Setting this to a specific value allows overriding the default metadata preference logic.
+directory = 视频/libplacebo/色彩映射
+help = 色调映射时使用的数据源。设为特定值可覆盖默认元数据偏好逻辑。
 default = any
 option = any
 option = none
@@ -651,496 +761,571 @@ option = hdr10plus
 option = cie_y
 
 name = tone_lut_size
+cname = 色调映射 LUT 尺寸
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <0..4096> Tone mapping LUT size. Setting 0 picks the default size. Defaults to 256.
+directory = 视频/libplacebo/色彩映射
+help = <0..4096> 色调映射 LUT 尺寸。设 0 取默认尺寸。默认 256。
 
 name = contrast_recovery
+cname = 对比度恢复
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
+directory = 视频/libplacebo/色彩映射
 url = https://libplacebo.org/options/#contrast_recovery0020
 
 name = contrast_smoothness
+cname = 对比度恢复平滑度
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = <1.0..32.0> HDR contrast recovery lowpass kernel size. Increasing or decreasing this will affect the visual appearance substantially. Defaults to 3.5.
+directory = 视频/libplacebo/色彩映射
+help = <1.0..32.0> HDR 对比度恢复低通核尺寸。增大或减小会显著影响视觉效果。默认 3.5。
 
 name = force_tone_mapping_lut
+cname = 强制色调映射 LUT
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Force the use of a full tone-mapping LUT even for functions that have faster pure GLSL replacements (e.g. clip, linear, saturation). This is a debug option.
+directory = 视频/libplacebo/色彩映射
+help = 即使存在更快的纯 GLSL 替代（如 clip、linear、saturation）也强制使用完整色调映射 LUT。调试选项。
 default = no
 option = yes
 option = no
 
 name = visualize_lut
+cname = 可视化 LUT
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
+directory = 视频/libplacebo/色彩映射
 url = https://libplacebo.org/options/#debug-options
 default = no
 option = yes
 option = no
 
 name = visualize_lut_x0
+cname = LUT 可视化·X0
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Controls where to draw the LUt visualization, relative to the rendered video. Defaults to 0.0.
+directory = 视频/libplacebo/色彩映射
+help = 控制 LUT 可视化相对渲染视频的位置。默认 0.0。
 
 name = visualize_lut_y0
+cname = LUT 可视化·Y0
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Controls where to draw the LUt visualization, relative to the rendered video. Defaults to 0.0.
+directory = 视频/libplacebo/色彩映射
+help = 控制 LUT 可视化相对渲染视频的位置。默认 0.0。
 
 name = visualize_lut_x1
+cname = LUT 可视化·X1
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Controls where to draw the LUt visualization, relative to the rendered video. Defaults to 1.0.
+directory = 视频/libplacebo/色彩映射
+help = 控制 LUT 可视化相对渲染视频的位置。默认 1.0。
 
 name = visualize_lut_y1
+cname = LUT 可视化·Y1
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Controls where to draw the LUt visualization, relative to the rendered video. Defaults to 1.0.
+directory = 视频/libplacebo/色彩映射
+help = 控制 LUT 可视化相对渲染视频的位置。默认 1.0。
 
 name = visualize_hue
+cname = LUT 可视化·色调
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Controls the rotation of the gamut 3DLUT visualization. Rotates the gamut through hue space (around the I axis), in radians. Defaults to 0.0.
+directory = 视频/libplacebo/色彩映射
+help = 控制色域 3DLUT 可视化的旋转。绕 I 轴在色相空间旋转色域，以弧度表示。默认 0.0。
 
 name = visualize_theta
+cname = LUT 可视化·Theta
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Controls the rotation of the gamut 3DLUT visualization. The theta parameter vertically rotates the cross section (around the C axis), in radians. Defaults to 0.0.
+directory = 视频/libplacebo/色彩映射
+help = 控制色域 3DLUT 可视化的旋转。theta 参数绕 C 轴垂直旋转截面，以弧度表示。默认 0.0。
 
 name = show_clipping
+cname = 显示裁剪
 file = libplacebo
-directory = Video/libplacebo/Color Mapping
-help = Graphically highlight hard-clipped pixels during tone-mapping (i.e. pixels that exceed the claimed source luminance range).
+directory = 视频/libplacebo/色彩映射
+help = 色调映射时以图形高亮硬裁剪像素（超出声称源亮度范围的像素）。
 default = no
 option = yes
 option = no
 
 name = screenshot-directory
+cname = 截图目录
 file = mpv
 width = 500
 type = folder
-directory = Video/Screenshot
-help = Store screenshots in this directory. This path is joined with the filename generated by screenshot-template. If the template filename is already absolute, the directory is ignored.
+directory = 视频/截图
+help = 截图保存到此目录。该路径与 screenshot-template 生成的文件名拼接。若模板文件名已是绝对路径，则忽略此目录。
 
 name = screenshot-format
+cname = 截图格式
 file = mpv
-directory = Video/Screenshot
-help = Set the image file type used for saving screenshots.
+directory = 视频/截图
+help = 设置保存截图使用的图像文件类型。
 default = jpg
 option = jpg
 option = png
 
 name = screenshot-tag-colorspace
+cname = 截图色彩空间标记
 file = mpv
-directory = Video/Screenshot
-help = Tag screenshots with the appropriate colorspace. Note that not all formats are supported.
+directory = 视频/截图
+help = 为截图标记合适的色彩空间。注意并非所有格式都支持。
 default = yes
 option = yes
 option = no
 
 name = screenshot-high-bit-depth
+cname = 截图高位深
 file = mpv
-directory = Video/Screenshot
-help = If possible, write screenshots with a bit depth similar to the source video. This is interesting in particular for PNG, as this sometimes triggers writing 16 bit PNGs with huge file sizes. This will also include an unused alpha channel in the resulting files if 16 bit is used.
+directory = 视频/截图
+help = 可能时以接近源视频的位深写截图。对 PNG 尤其有意义，有时会触发写 16 位 PNG 导致巨大文件。使用 16 位时结果文件还会包含未使用的 Alpha 通道。
 default = yes
 option = yes
 option = no
 
 name = screenshot-jpeg-source-chroma
+cname = JPEG 色度采样跟随视频
 file = mpv
-directory = Video/Screenshot
-help = Write JPEG files with the same chroma subsampling as the video. If disabled, the libjpeg default is used.
+directory = 视频/截图
+help = 以与视频相同的色度子采样写 JPEG。关闭时使用 libjpeg 默认值。
 default = yes
 option = yes
 option = no
 
 name = screenshot-template
+cname = 截图文件名模板
 file = mpv
-directory = Video/Screenshot
-help = Specify the filename template used to save screenshots. The template specifies the filename without file extension, and can contain format specifiers, which will be substituted when taking a screenshot. By default, the template is mpv-shot%n, which results in filenames like  mpv-shot0012.png for example.\n\nFind the full documentation here:
+directory = 视频/截图
+help = 指定保存截图使用的文件名模板。模板指定不含扩展名的文件名，可包含截图时替换的格式说明符。默认模板为 mpv-shot%n，例如生成 mpv-shot0012.png。\n\n完整文档见：
 url = https://mpv.io/manual/master/#options-screenshot-template
 
 name = screenshot-jpeg-quality
+cname = JPEG 质量
 file = mpv
-directory = Video/Screenshot
-help = <0-100> Set the JPEG quality level. Higher means better quality. The default is 90.
+directory = 视频/截图
+help = <0-100> 设置 JPEG 质量级别。越高质量越好。默认 90。
 
 name = screenshot-png-compression
+cname = PNG 压缩级别
 file = mpv
-directory = Video/Screenshot
-help = <0-9> Set the PNG compression level. Higher means better compression. This will affect the file size of the written screenshot file and the time it takes to write a screenshot. Too high compression might occupy enough CPU time to interrupt playback. The default is 7.
+directory = 视频/截图
+help = <0-9> 设置 PNG 压缩级别。越高压缩越好，影响写入文件大小与耗时。过高压缩可能占用足够 CPU 时间而打断播放。默认 7。
 
 name = screenshot-png-filter
+cname = PNG 滤波
 file = mpv
-directory = Video/Screenshot
-help = <0-5> Set the filter applied prior to PNG compression. 0 is none, 1 is 'sub', 2 is 'up', 3 is 'average', 4 is 'Paeth', and 5 is 'mixed'. This affects the level of compression that can be achieved. For most images, 'mixed' achieves the best compression ratio, hence it is the default.
+directory = 视频/截图
+help = <0-5> 设置 PNG 压缩前应用的滤波。0=无，1=sub，2=up，3=average，4=Paeth，5=mixed。影响可达成的压缩水平。多数图像 mixed 压缩比最佳，故为默认。
 
 name = video-exts
+cname = 视频文件扩展名
 file = mpv
-directory = Video
+directory = 视频
 width = 500
-help = Video file extentions to try to match when using --autocreate-playlist or --directory-filter-types. By mpv.net used to create file associations and used by the auto-load-folder feature. Default: 3g2,3gp,avi,flv,m2ts,m4v,mj2,mkv,mov,mp4,mpeg,mpg,ogv,rmvb,ts,webm,wmv,y4m
+help = 使用 --autocreate-playlist 或 --directory-filter-types 时尝试匹配的视频文件扩展名。mpv.net 用它创建文件关联，auto-load-folder 功能也使用它。默认：3g2,3gp,avi,flv,m2ts,m4v,mj2,mkv,mov,mp4,mpeg,mpg,ogv,rmvb,ts,webm,wmv,y4m
 
 name = volume
+cname = 启动音量
 file = mpv
-directory = Audio
-help = Set the startup volume. 0 means silence, 100 means no volume reduction or amplification. Negative values can be passed for compatibility, but are treated as 0. Since mpv 0.18.1, this always controls the internal mixer (aka "softvol"). Default: 100
+directory = 音频
+help = 设置启动音量。0=静音，100=不衰减不放大。负值可为兼容而传，但按 0 处理。自 mpv 0.18.1 起始终控制内部混音器（"softvol"）。默认：100
 
 name = remember-volume
+cname = 记住音量
 file = mpvnet
-directory = Audio
-help = Save volume and mute on exit and restore it on start. (mpv.net option)
+directory = 音频
+help = 退出时保存音量与静音状态，启动时恢复。（mpv.net 选项）
 default = yes
 option = yes
 option = no
 
 name = alang
+cname = 音频语言优先级
 file = mpv
-directory = Audio
-help = Specify a priority list of audio languages to use. Different container formats employ different language codes. DVDs use ISO 639-1 two-letter language codes, Matroska, MPEG-TS and NUT use ISO 639-2 three-letter language codes, while OGM uses a free-form identifier. See also aid.
+directory = 音频
+help = 指定使用的音频语言优先级列表。不同容器格式使用不同语言代码：DVD 用 ISO 639-1 两字母代码，Matroska、MPEG-TS 与 NUT 用 ISO 639-2 三字母代码，OGM 用自由格式标识。参见 aid。
 
 name = audio-file-auto
+cname = 外部音频自动加载
 file = mpv
-directory = Audio
-help = Load additional audio files matching the video filename. The parameter specifies how external audio files are matched.
+directory = 音频
+help = 加载与视频文件名匹配的外部音频文件。参数指定匹配方式。
 default = no
-option = no     Don't automatically load external audio files.
-option = exact  Load the media filename with audio file extension.
-option = fuzzy  Load all audio files containing media filename.
-option = all    Load all audio files in the current and audio-file-paths directories.
+option = no     不自动加载外部音频文件。
+option = exact  加载"媒体文件名+音频扩展名"的文件。
+option = fuzzy  加载包含媒体文件名的全部音频文件。
+option = all    加载当前目录与 audio-file-paths 目录中的全部音频文件。
 
 name = audio-device
+cname = 音频设备
 file = mpv
-directory = Audio
+directory = 音频
 width = 400
 url = https://mpv.io/manual/master/#options-audio-device
-help = <name> Use the given audio device. This consists of the audio output name, e.g. alsa, followed by /, followed by the audio output specific device name. The default value for this option is auto, which tries every audio output in preference order with the default device.\n\nTo list available audio devices in mpv.net, use the context menu:\n\nView > More > Show Audio Devices.\n\nTo change the audio device in mpv.net, also use the context menu:\n\nAudio > Audio Device
+help = <name> 使用给定音频设备。由音频输出名（如 alsa）加 / 加设备特定名组成。默认 auto，按偏好顺序尝试每个音频输出的默认设备。\n\n在 mpv.net 中列出可用音频设备：右键菜单 视图 > 更多 > 显示音频设备。\n\n在 mpv.net 中更改音频设备：右键菜单 音频 > 音频设备。
 
 name = remember-audio-device
+cname = 记住音频设备
 file = mpvnet
-directory = Audio
-help = Save and restore the audio device chosen in the context menu. Default: yes
+directory = 音频
+help = 保存并恢复右键菜单选择的音频设备。默认：yes（mpv.net 选项）
 default = yes
 option = yes
 option = no
 
 name = audio-exts
+cname = 音频文件扩展名
 file = mpv
-directory = Audio
+directory = 音频
 width = 500
-help = Audio file extentions to try to match when using --audio-file-auto, --autocreate-playlist or --directory-filter-types. By mpv.net used to create file associations and used by the auto-load-folder feature. Default: aac,ac3,aiff,ape,au,dts,eac3,flac,m4a,mka,mp3,oga,ogg,ogm,opus,thd,wav,wav,wma,wv
+help = 使用 --audio-file-auto、--autocreate-playlist 或 --directory-filter-types 时尝试匹配的音频文件扩展名。mpv.net 用它创建文件关联，auto-load-folder 功能也使用它。默认：aac,ac3,aiff,ape,au,dts,eac3,flac,m4a,mka,mp3,oga,ogg,ogm,opus,thd,wav,wav,wma,wv
 
 name = slang
+cname = 字幕语言优先级
 file = mpv
-directory = Subtitle
-help = Specify a priority list of subtitle languages to use. Different container formats employ different language codes. DVDs use ISO 639-1 two letter language codes, Matroska uses ISO 639-2 three letter language codes while OGM uses a free-form identifier. See also sid.
+directory = 字幕
+help = 指定使用的字幕语言优先级列表。不同容器格式使用不同语言代码：DVD 用 ISO 639-1 两字母代码，Matroska 用 ISO 639-2 三字母代码，OGM 用自由格式标识。参见 sid。
 
 name = sub-auto
+cname = 外部字幕自动加载
 file = mpv
-directory = Subtitle
-help = Load additional subtitle files matching the video filename. The parameter specifies how external subtitle files are matched. exact is enabled by default.
+directory = 字幕
+help = 加载与视频文件名匹配的外部字幕文件。参数指定匹配方式。默认 exact。
 default = exact
-option = no     Don't automatically load external subtitle files.
-option = exact  Load the media filename with subtitle file extension.
-option = fuzzy  Load all subs containing media filename.
-option = all    Load all subs in the current and sub-file-paths directories.
+option = no     不自动加载外部字幕文件。
+option = exact  加载"媒体文件名+字幕扩展名"的文件。
+option = fuzzy  加载包含媒体文件名的全部字幕。
+option = all    加载当前目录与 sub-file-paths 目录中的全部字幕。
 
 name = sub-font
+cname = 字幕字体
 file = mpv
-directory = Subtitle
-help = Specify font to use for subtitles that do not themselves specify a particular font. The default is  sans-serif.
+directory = 字幕
+help = 为未自行指定字体的字幕指定字体。默认 sans-serif。
 
 name = sub-font-size
+cname = 字幕字体大小
 file = mpv
-directory = Subtitle
-help = Specify the sub font size. The unit is the size in scaled pixels at a window height of 720. The actual pixel size is scaled with the window height: if the window height is larger or smaller than 720, the actual size of the text increases or decreases as well. Default: 55
+directory = 字幕
+help = 指定字幕字体大小。单位为窗口高度 720 时的缩放像素尺寸。实际像素尺寸随窗口高度缩放：窗口高于 720 文字变大，低于则变小。默认：55
 
 name = sub-color
+cname = 字幕颜色
 file = mpv
 type = color
-directory = Subtitle
+directory = 字幕
 url = https://mpv.io/manual/master/#options-sub-color
-help = Specify the color used for unstyled text subtitles.\n\nA usage description and examples can be found in the manual at:
+help = 指定无样式文字字幕使用的颜色。\n\n用法说明与示例见手册：
 
 name = sub-border-color
+cname = 字幕描边颜色
 file = mpv
 type = color
-directory = Subtitle
-help = See sub-color. Color used for the sub font border. Ignored when sub-back-color is specified (or more exactly: when that option is not set to completely transparent).
+directory = 字幕
+help = 参见 sub-color。字幕字体描边颜色。指定 sub-back-color 时忽略（准确说：该选项非完全透明时忽略）。
 
 name = sub-back-color
+cname = 字幕背景颜色
 file = mpv
 type = color
-directory = Subtitle
-help = See sub-color. Color used for sub text background. You can use sub-shadow-offset to change its size relative to the text.
+directory = 字幕
+help = 参见 sub-color。字幕文字背景颜色。可用 sub-shadow-offset 改变其相对文字的大小。
 
 name = title
+cname = 窗口标题
 file = mpv
-directory = Window
+directory = 窗口
 width = 400
-help = Set the window title. This is used for the video window, and if possible, also sets the audio stream title. Properties are expanded. Warning! There is a danger of this causing significant CPU usage, depending on the properties used.
+help = 设置窗口标题。用于视频窗口，并尽可能设置音频流标题。属性会被展开。注意！取决于所用属性，可能带来显著 CPU 占用。
 
 name = fullscreen
+cname = 启动全屏
 file = mpv
-directory = Window
-help = Start the player in fullscreen mode.
+directory = 窗口
+help = 以全屏模式启动播放器。
 default = no
 option = yes
 option = no
 
 name = border
+cname = 窗口装饰
 file = mpv
-directory = Window
-help = Show window with decoration (titlebar, border).
+directory = 窗口
+help = 显示带装饰（标题栏、边框）的窗口。
 default = yes
 option = yes
 option = no
 
 name = title-bar
+cname = 标题栏
 file = mpv
-directory = Window
-help = Set this to no in order to hide the window title bar.
+directory = 窗口
+help = 设为 no 隐藏窗口标题栏。
 default = yes
 option = yes
 option = no
 
 name = screen
+cname = 显示器编号
 file = mpv
-directory = Window
-help = <0-32> In multi-monitor configurations (i.e. a single desktop that spans across multiple displays), this option tells mpv which screen to display the video on.
+directory = 窗口
+help = <0-32> 多显示器配置（跨多显示的单一桌面）中，指定 mpv 在哪个屏幕显示视频。
 
 name = taskbar-progress
+cname = 任务栏进度
 file = mpv
-directory = Window
-help = Show progress in taskbar.
+directory = 窗口
+help = 在任务栏显示进度。
 default = yes
 option = yes
 option = no
 
 name = osd-playing-msg
+cname = 播放开始 OSD 消息
 file = mpv
 width = 300
-directory = Window
-help = Show a message on OSD when playback starts. The string is expanded for properties, e.g. osd-playing-msg='file: ${filename}' will show the message file: followed by a space and the currently played filename. For more information visit:
+directory = 窗口
+help = 播放开始时在 OSD 显示消息。字符串会展开属性，例如 osd-playing-msg='file: ${filename}' 显示 file: 加空格加当前文件名。更多信息访问：
 url = https://mpv.io/manual/master/#property-expansion
 
 name = osd-font-size
+cname = OSD 字体大小
 file = mpv
-directory = Window
-help = Specify the OSD font size. See sub-font-size for details. Default: 55
+directory = 窗口
+help = 指定 OSD 字体大小。详见 sub-font-size。默认：55
 
 name = osd-duration
+cname = OSD 持续时间
 file = mpv
-directory = Window
-help = Set the duration of the OSD messages in ms. Default: 1000
+directory = 窗口
+help = 设置 OSD 消息持续时间（毫秒）。默认：1000
 
 name = osd-scale-by-window
+cname = OSD 随窗口缩放
 file = mpv
-directory = Window
-help = Whether to scale the OSD with the window size. If this is disabled, osd-font-size and other OSD options that use scaled pixels are always in actual pixels. The effect is that changing the window size won't change the OSD font size.
+directory = 窗口
+help = OSD 是否随窗口尺寸缩放。关闭后 osd-font-size 等缩放像素选项始终为实际像素，改变窗口尺寸不再改变 OSD 字体大小。
 default = yes
 option = yes
 option = no
 
 name = autofit
+cname = 初始窗口高度百分比
 file = mpv
-directory = Window
-help = <int> Initial window height in percent. Default: 60
+directory = 窗口
+help = <int> 初始窗口高度百分比。默认：60
 
 name = autofit-smaller
+cname = 最小窗口高度百分比
 file = mpv
-directory = Window
-help = <int> Minimum window height in percent. Default: 10
+directory = 窗口
+help = <int> 最小窗口高度百分比。默认：10
 
 name = autofit-larger
+cname = 最大窗口高度百分比
 file = mpv
-directory = Window
-help = <int> Maximum window height in percent. Default: 80
+directory = 窗口
+help = <int> 最大窗口高度百分比。默认：80
 
 name = autofit-image
+cname = 图像初始高度百分比
 file = mpvnet
-directory = Window
-help = <int> Initial window height in percent for image files. Default: 80
+directory = 窗口
+help = <int> 图像文件的初始窗口高度百分比。默认：80（mpv.net 选项）
 
 name = autofit-audio
+cname = 音频初始高度百分比
 file = mpvnet
-directory = Window
-help = <int> Initial window height in percent for audio files. Default: 70
+directory = 窗口
+help = <int> 音频文件的初始窗口高度百分比。默认：70（mpv.net 选项）
 
 name = geometry
+cname = 初始窗口位置
 file = mpv
-directory = Window
-help = <x:y> Initial window location in percent. Default: 50:50 (centered)\n\nRequires Windows 11, on Windows 10 it works slightly incorrect due to invisible borders.\n\nx=0 docks the window to the left side.\nx=100 docks the window to the right side.\n\ny=0 docks the window to the top side.\ny=100 docks the window to the bottom side.
+directory = 窗口
+help = <x:y> 初始窗口位置百分比。默认：50:50（居中）\n\n需要 Windows 11；Windows 10 因不可见边框略有偏差。\n\nx=0 窗口停靠左侧。\nx=100 窗口停靠右侧。\n\ny=0 窗口停靠顶部。\ny=100 窗口停靠底部。
 
 name = start-size
+cname = 窗口尺寸记忆
 file = mpvnet
-directory = Window
-help = Setting to remember the window size. (mpv.net option)
+directory = 窗口
+help = 窗口尺寸记忆策略。（mpv.net 选项）
 default = height-session
-option = width-session   Window width is remembered in the current session
-option = width-always    Window width is always remembered
-option = height-session  Window height is remembered in the current session
-option = height-always   Window height is always remembered
-option = video           Window size is set to video resolution
-option = session         Window size is remembered in the current session
-option = always          Window size is always remembered
+option = width-session   当前会话记住窗口宽度
+option = width-always    始终记住窗口宽度
+option = height-session  当前会话记住窗口高度
+option = height-always   始终记住窗口高度
+option = video           窗口尺寸设为视频分辨率
+option = session         当前会话记住窗口尺寸
+option = always          始终记住窗口尺寸
 
 name = keepaspect-window
+cname = 窗口锁定视频比例
 file = mpv
-directory = Window
-help = keepaspect-window will lock the window size to the video aspect. Default: yes
+directory = 窗口
+help = keepaspect-window 将窗口尺寸锁定为视频宽高比。默认：yes
 default = yes
 option = yes
 option = no
 
 name = minimum-aspect-ratio
+cname = 最小窗口宽高比
 file = mpvnet
-directory = Window
-help = <float> Minimum aspect ratio of the window. Useful to force a wider window and therefore a larger OSC. (mpv.net option)
+directory = 窗口
+help = <float> 窗口最小宽高比。用于强制更宽的窗口（从而更大的 OSC）。（mpv.net 选项）
 
 name = minimum-aspect-ratio-audio
+cname = 音频最小宽高比
 file = mpvnet
-directory = Window
-help = Same as minimum-aspect-ratio but used for audio files.
+directory = 窗口
+help = 同 minimum-aspect-ratio，用于音频文件。（mpv.net 选项）
 
 name = remember-window-position
+cname = 记住窗口位置
 file = mpvnet
-directory = Window
-help = Save the window position on exit. (mpv.net option)
+directory = 窗口
+help = 退出时保存窗口位置。（mpv.net 选项）
 default = no
 option = yes
 option = no
 
 name = snap-window
+cname = 窗口吸附屏幕边缘
 file = mpv
-directory = Window
-help = Snap the player window to screen edges.
+directory = 窗口
+help = 播放器窗口吸附到屏幕边缘。
 default = no
 option = yes
 option = no
 
 name = window-maximized
+cname = 启动最大化
 file = mpv
-directory = Window
-help = Start with a maximized window.
+directory = 窗口
+help = 以最大化窗口启动。
 default = no
 option = yes
 option = no
 
 name = keep-open
+cname = 播放结束行为
 file = mpv
-directory = Playback
+directory = 播放
 default = no
-option = yes     If the current file ends, go to the next file, keep the last file open.
-option = no      If the current file ends, go to the next file. If idle is set to no, the player exits after the last file.
-option = always  Playback will never automatically advance to the next file.
+option = yes     当前文件结束时进入下一文件，最后一个文件保持打开。
+option = no      当前文件结束时进入下一文件。若 idle 为 no，最后一个文件后播放器退出。
+option = always  播放永不自动进入下一文件。
 
 name = keep-open-pause
+cname = 结束暂停行为
 file = mpv
-directory = Playback
-help = If set to no, instead of pausing when keep-open is active, just stop at end of file and continue playing forward when you seek backwards until end where it stops again.
+directory = 播放
+help = 设为 no 时，keep-open 生效期间不暂停，而是停在文件末尾；向后 seek 越过末尾后继续正向播放，再次到末尾停止。
 default = yes
 option = yes
 option = no
 
 name = idle
+cname = 空闲行为
 file = mpv
-directory = Playback
-help = If set to no and keep-open is also set to no, the player exits after the last file ends.
+directory = 播放
+help = 设为 no 且 keep-open 也为 no 时，最后一个文件结束后播放器退出。
 default = yes
 option = yes
 option = no
 option = once
 
 name = loop-file
+cname = 单文件循环
 file = mpv
-directory = Playback
-help = <N|inf|no> Loop a single file N times. inf means forever, no means normal playback.\n\nThe difference to loop-playlist is that this doesn't loop the playlist, just the file itself. If the playlist contains only a single file, the difference between the two option is that this option performs a seek on loop, instead of reloading the file. loop is an alias for this option.
+directory = 播放
+help = <N|inf|no> 单文件循环 N 次。inf=永久，no=正常播放。\n\n与 loop-playlist 的区别：不循环播放列表，只循环文件本身。若播放列表仅一个文件，区别在于此选项循环时执行 seek 而非重新加载文件。loop 是其别名。
 
 name = save-position-on-quit
+cname = 退出保存进度
 file = mpv
-directory = Playback
-help = Always save the current playback position on quit. When this file is played again later, the player will seek to the old playback position on start. This does not happen if playback of a file is stopped in any other way than quitting. For example, going to the next file in the playlist will not save the position, and start playback at beginning the next time the file is played.\n\nThis behavior is disabled by default, but is always available when quitting the player with Shift+Q.
+directory = 播放
+help = 退出时始终保存当前播放位置。之后再次播放该文件时启动即 seek 到旧位置。以其他方式停止播放不会保存（如切换到下一文件不保存位置）。\n\n默认关闭，但用 Shift+Q 退出时始终可用。
 default = no
 option = yes
 option = no
 
 name = watch-later-options
+cname = Watch Later 保存选项
 file = mpv
-directory = Playback
-help = The options that are saved in "watch later" files if they have been changed since when mpv started. These values will be restored the next time the files are played. This is a string list option. For more information visit:
+directory = 播放
+help = mpv 启动后被修改时保存到"watch later"文件的选项。这些值在下次播放这些文件时恢复。字符串列表选项。更多信息访问：
 url = https://mpv.io/manual/master/#options-watch-later-options
 
 name = hr-seek
+cname = 精确 seek 模式
 file = mpv
-directory = Playback
-help = Select when to use precise seeks that are not limited to keyframes. Such seeks require decoding video from the previous keyframe up to the target position and so can take some time depending on decoding performance. For some video formats, precise seeks are disabled. This option selects the default choice to use for seeks; it is possible to explicitly override that default in the definition of key bindings and in input commands.
+directory = 播放
+help = 选择何时使用不受关键帧限制的精确 seek。精确 seek 需从前一关键帧解码到目标位置，耗时取决于解码性能。某些视频格式禁用精确 seek。此选项选择 seek 的默认方式；可在键绑定与输入命令中显式覆盖。
 default = absolute
-option = yes       Use precise seeks whenever possible.
-option = no         Never use precise seeks.
-option = absolute  Use precise seeks if the seek is to an absolute position in the file, such as a chapter seek, but not for relative seeks like the default behavior of arrow keys.
-option = always    Same as yes (for compatibility).
+option = yes       尽可能使用精确 seek。
+option = no         从不使用精确 seek。
+option = absolute  seek 到文件绝对位置（如章节 seek）时使用精确 seek，相对 seek（如方向键默认行为）不用。
+option = always    同 yes（兼容用）。
 
 name = track-auto-selection
+cname = 轨道自动选择
 file = mpv
-directory = Playback
-help = Enable the default track auto-selection. Enabling this will make the player select streams according to aid, alang, and others. If it is disabled, no tracks are selected. In addition, the player will not exit if no tracks are selected, and wait instead (this wait mode is similar to pausing, but the pause option is not set).\n\nThis is useful with lavfi-complex: you can start playback in this mode, and then set select tracks at runtime by setting the filter graph. Note that if lavfi-complex is set before playback is started, the referenced tracks are always selected.
+directory = 播放
+help = 启用默认轨道自动选择。启用后播放器按 aid、alang 等选择流。关闭后不选择任何轨道，且播放器在无轨道选择时不退出而是等待（类似暂停但不设 pause 选项）。\n\n配合 lavfi-complex 有用：可先以此模式启动播放，再通过设置滤镜图在运行时选择轨道。注意若播放开始前已设置 lavfi-complex，则引用的轨道总被选择。
 default = yes
 option = yes
 option = no
 
 name = loop-playlist
+cname = 播放列表循环
 file = mpv
-directory = Playback
-help = <N|inf|force|no> Loops playback N times. A value of 1 plays it one time (default), 2 two times, etc. inf means forever. no is the same as 1 and disables looping. If several files are specified on command line, the entire playlist is looped. The force mode is like inf, but does not skip playlist entries which have been marked as failing. This means the player might waste CPU time trying to loop a file that doesn't exist. But it might be useful for playing webradios under very bad network conditions.
+directory = 播放
+help = <N|inf|force|no> 循环播放 N 次。1=一次（默认），2=两次，inf=永久。no 同 1 并关闭循环。命令行指定多个文件时循环整个播放列表。force 类似 inf 但不跳过标记失败的条目，播放器可能浪费 CPU 循环不存在的文件；对恶劣网络下的网络电台有用。
 
 name = autocreate-playlist
+cname = 自动创建播放列表
 file = mpv
-directory = Playback
-help = When opening a local file, act as if the parent directory is opened and create a playlist automatically.\n\nno: Load a single file (mpv default).\n\nFilter: Create a playlist from the parent directory with files matching --directory-filter-types. (mpv.net default)\n\nsame: Create a playlist from the parent directory with files matching the same category as the currently loaded file. One of the *-exts is selected based on the input file and only files with matching extensions are added to the playlist. If the input file itself is not matched to any extension list, the playlist is not autogenerated.
+directory = 播放
+help = 打开本地文件时如同打开父目录并自动创建播放列表。\n\nno：仅加载单个文件（mpv 默认）。\n\nfilter：从父目录按 --directory-filter-types 匹配的文件创建播放列表。（mpv.net 默认）\n\nsame：从父目录按与当前文件相同类别匹配的文件创建播放列表。根据输入文件选择 *-exts 之一，仅加入扩展名匹配的文件。若输入文件不匹配任何扩展名列表，则不自动生成播放列表。
 default = filter
 option = no
 option = filter
 option = same 
 
 name = auto-load-folder
+cname = 自动加载文件夹
 file = mpvnet
-directory = Playback
-help = For single files automatically load the entire directory into the playlist. (deprecated mpv.net option, autocreate-playlist can be used instead)
+directory = 播放
+help = 单文件时自动把整个目录加载进播放列表。（已弃用的 mpv.net 选项，可用 autocreate-playlist 代替）
 default = yes
 option = yes
 option = no
 
 name = reset-on-next-file
+cname = 切换文件重置选项
 file = mpv
-directory = Program Behavior
-help = Normally, mpv will try to keep all options when playing the next file on the playlist, even if they were changed by the user during playback. This can be changed with this option. It accepts a list of options, and mpv will reset the value of these options on playback start to the initial value.
+directory = 程序行为
+help = 通常 mpv 播放播放列表下一文件时保留全部选项（即使用户播放期间修改过）。此选项可改变该行为：接受选项列表，mpv 在播放开始时把这些选项重置为初始值。
 width = 400
 
 name = input-ar-delay
+cname = 按键自动重复延迟
 file = mpv
-directory = Input
-help = Delay in milliseconds before we start to autorepeat a key (0 to disable).
+directory = 输入
+help = 开始按键自动重复前的延迟（毫秒，0 禁用）。
 
 name = input-ar-rate
+cname = 按键自动重复速率
 file = mpv
-directory = Input
-help = Number of key presses to generate per second on autorepeat.
+directory = 输入
+help = 自动重复时每秒生成的按键次数。
 
 name = input-ipc-server
+cname = IPC 服务器
 file = mpv
-directory = Input
-help = Enable the IPC support and create the listening socket at the given path.
+directory = 输入
+help = 启用 IPC 支持并在给定路径创建监听套接字。
 url = https://mpv.io/manual/master/#options-input-ipc-server
 
 name = language
+cname = 界面语言
 file = mpvnet
-directory = Appearance
-help = User interface display language.\nmpv.net must be restarted after a change.
+directory = 外观
+help = 用户界面显示语言。\n更改后必须重启 mpv.net。
 default = system
 option = system
 option = bulgarian
@@ -1155,30 +1340,34 @@ option = russian
 option = turkish
 
 name = dark-mode
+cname = 深色模式
 file = mpvnet
-directory = Appearance
-help = Changes between a light and dark theme.\nmpv.net must be restarted after a change.\nmpv.net specific option.
+directory = 外观
+help = 在浅色与深色主题之间切换。\n更改后必须重启 mpv.net。\nmpv.net 专用选项。
 default = always
 option = always
-option = system  Available on Windows 10 or higher
+option = system  Windows 10 及以上可用
 option = never
 
 name = dark-theme
+cname = 深色主题
 file = mpvnet
-directory = Appearance
+directory = 外观
 url = https://github.com/mpvnet-player/mpv.net/blob/main/docs/manual.md#color-theme
-help = Color theme used in dark mode.\nmpv.net must be restarted after a change.\nmpv.net specific option. Default: dark
+help = 深色模式使用的色彩主题。\n更改后必须重启 mpv.net。\nmpv.net 专用选项。默认：dark
 
 name = light-theme
+cname = 浅色主题
 file = mpvnet
-directory = Appearance
+directory = 外观
 url = https://github.com/mpvnet-player/mpv.net/blob/main/docs/manual.md#color-theme
-help = Color theme used in light mode.\nmpv.net must be restarted after a change.\nmpv.net specific option. Default: light
+help = 浅色模式使用的色彩主题。\n更改后必须重启 mpv.net。\nmpv.net 专用选项。默认：light
 
 name = cache
+cname = 网络缓存
 file = mpv
-directory = Cache
-help = Decide whether to use network cache settings.
+directory = 缓存
+help = 决定是否使用网络缓存设置。
 url = https://mpv.io/manual/master/#options-cache
 default = auto
 option = yes
@@ -1186,7 +1375,8 @@ option = no
 option = auto
 
 name = demuxer-max-bytes
+cname = 解封装缓冲上限
 file = mpv
-directory = Demuxer
-help = <bytesize> Controls how much the demuxer is allowed to buffer ahead.\nSuffixes such as KiB and MiB are supported.
+directory = 解封装
+help = <bytesize> 控制解封装器允许提前缓冲的量。\n支持 KiB、MiB 等后缀。
 url = https://mpv.io/manual/master/#options-demuxer-max-bytes

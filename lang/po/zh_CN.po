@@ -1,3 +1,4 @@
+# Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
@@ -786,12 +787,12 @@ msgid "Unregister file associations"
 msgstr "注销文件关联"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:181
-msgid "Add mpv.net to Path environment variable"
-msgstr "将 mpv.net 添加到环境变量"
+msgid "Add EddieFlashPlayer to Path environment variable"
+msgstr "将 EddieFlashPlayer 添加到环境变量"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:182
-msgid "Remove mpv.net from Path environment variable"
-msgstr "将 mpv.net 从环境变量中移除"
+msgid "Remove EddieFlashPlayer from Path environment variable"
+msgstr "将 EddieFlashPlayer 从环境变量中移除"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:184
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:185
@@ -858,8 +859,8 @@ msgid "awesome-mpv"
 msgstr "awesome-mpv"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:199
-msgid "About mpv.net"
-msgstr "关于 mpv.net"
+msgid "About EddieFlashPlayer"
+msgstr "关于 EddieFlashPlayer"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet\InputHelp.cs:202
 msgid "Show Menu"
@@ -949,20 +950,20 @@ msgid "Error creating file associations."
 msgstr "创建文件关联时出错"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:387
-msgid "mpv.net is already in the Path environment variable."
-msgstr "mpv.net 已存在于环境变量。"
+msgid "EddieFlashPlayer is already in the Path environment variable."
+msgstr "EddieFlashPlayer 已存在于环境变量。"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:395
-msgid "mpv.net was successfully added to the Path environment variable."
-msgstr "成功添加 mpv.net 至环境变量。"
+msgid "EddieFlashPlayer was successfully added to the Path environment variable."
+msgstr "成功添加 EddieFlashPlayer 至环境变量。"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:404
-msgid "mpv.net was not found in the Path environment variable."
-msgstr "环境变量中不存在 mpv.net。"
+msgid "EddieFlashPlayer was not found in the Path environment variable."
+msgstr "环境变量中不存在 EddieFlashPlayer。"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:413
-msgid "mpv.net was successfully removed from the Path environment variable."
-msgstr "成功从环境变量中移除 mpv.net 。"
+msgid "EddieFlashPlayer was successfully removed from the Path environment variable."
+msgstr "成功从环境变量中移除 EddieFlashPlayer 。"
 
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:418
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\GuiCommand.cs:423
@@ -996,3 +997,71 @@ msgstr "线程关闭未能在 10 秒内完成"
 #: D:\Projects\CS\mpv.net\src\MpvNet.Windows\WPF\InputWindow.xaml.cs:116
 msgid "Changes will be available on next startup."
 msgstr "更改将在下次启动时应用"
+
+# V0.5.2-R1 需求1：配置编辑器界面外壳中文化
+msgid "Config Editor"
+msgstr "配置编辑器"
+
+msgid "Find a setting (Ctrl+F)"
+msgstr "查找设置项（Ctrl+F）"
+
+msgid "Menu"
+msgstr "菜单"
+
+msgid "Show EddieFlashPlayer options"
+msgstr "显示 EddieFlashPlayer 专用选项"
+
+msgid "Preview mpv.conf"
+msgstr "预览 mpv.conf"
+
+msgid "Preview mpvnet.conf"
+msgstr "预览 mpvnet.conf"
+
+msgid "Show mpv manual"
+msgstr "显示 mpv 手册"
+
+msgid "Show mpv.net manual"
+msgstr "显示 mpv.net 手册"
+
+msgid "Changed theme settings require EddieFlashPlayer being restarted."
+msgstr "更改主题设置需要重启 EddieFlashPlayer 才能生效。"
+
+msgid "Info"
+msgstr "提示"
+
+msgid "Manual"
+msgstr "手册"
+
+# V0.5.2-R1 需求2：快捷键编辑器外壳与文件信息标签
+msgid "Input Editor"
+msgstr "输入编辑器"
+
+msgid "Find a binding (Ctrl+F)"
+msgstr "查找按键绑定（Ctrl+F）"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Input"
+msgstr "按键"
+
+msgid "Command"
+msgstr "命令"
+
+msgid "S: No subtitles"
+msgstr "S: 无字幕"
+
+msgid "Width: "
+msgstr "宽度："
+
+msgid "Height: "
+msgstr "高度："
+
+msgid "Size: "
+msgstr "大小："
+
+msgid "Type: "
+msgstr "类型："
+
+msgid "N: "
+msgstr "名称："

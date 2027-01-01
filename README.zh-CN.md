@@ -1,0 +1,45 @@
+<img src="src/MpvNet.Windows/EddieFlashPlayer.png" width="96" alt="EddieFlashPlayer">
+
+# EddieFlashPlayer
+
+[**下载 Windows x64 便携版**](https://github.com/EddieForAI/EddieFlashPlayer/releases/latest) · [English](README.md) · [EddieForAI](https://github.com/EddieForAI)
+
+为连续浏览和筛选大量视频设计的 Windows 播放器。用 Page Up 和 Page Down 快速切换片段，遇到一批方向相同的竖拍素材，旋转一次就能接着看。需要看清细节时，可以直接框选放大。
+
+## 开始使用
+
+1. 从 [Releases](https://github.com/EddieForAI/EddieFlashPlayer/releases/latest) 下载文件名以 **win-x64.zip** 结尾的便携包，完整解压到可写目录，双击 **EddieFlashPlayer.exe**。无需另装 .NET。
+2. **首次启动需要联网访问 GitHub。** 为遵守开源分发要求，原生引擎由上游提供。播放器会下载 [mpv.net 7.1.2.0 官方 x64 便携包](https://github.com/mpvnet-player/mpv.net/releases/tag/v7.1.2.0)（约 109 MiB），对压缩包和两个 DLL 做 SHA-256 校验，仅保留 libmpv-2.dll 和 MediaInfo.dll。之后可以离线播放本地视频。[手动离线准备与校验值](SETUP.md)。
+3. 按 **F3** 打开视频，或把文件夹拖入窗口。播放列表默认打开，自动跟随当前条目。设置保存在 portable_config 目录中。
+
+窗口底部的单像素细线用蓝色显示已播放部分、深灰色显示缓存范围。鼠标移入画面时，细线切换为全宽进度条。播放器自带的截图功能会排除细线。
+
+## 常用操作
+
+| 操作 | 默认按键 |
+| --- | --- |
+| 上一个 / 下一个 | Page Up / Page Down |
+| 播放 / 暂停 | 空格或单击画面 |
+| 全屏 / 退出全屏 | 回车或双击画面 |
+| 顺时针旋转 90° | Alt+K |
+| 框选放大 / 平移 | Ctrl+左键拖动 / Alt+左键拖动 |
+| 设置循环起点 / 终点 / 清除 | `[` / `]` / `\` |
+| 设置 / 播放列表 | F5 / F6 |
+| 带字幕截图 / 无字幕截图 | S / Shift+S |
+
+手动旋转状态在向前和向后切换时都会保留，继续按 Alt+K 即可改变方向。
+
+## 在 Windows 上构建
+
+在 Windows x64 上安装 .NET 10 SDK，使用 PowerShell 在仓库根目录执行以下命令。便携包输出到 dist/。原生库在首次启动时获取，也可以[手动离线准备](SETUP.md)。
+
+```powershell
+./lang/po2mo.ps1
+./src/Tools/build-videoplayer.ps1
+dotnet test src/VideoPlayer.Tests -c Release
+./src/Tools/package-videoplayer.ps1
+```
+
+## 致谢与授权
+
+项目由 [EddieForAI](https://github.com/EddieForAI) 主导，OpenAI Codex 协助编程。基于 [mpv.net 7.1.2.0](https://github.com/mpvnet-player/mpv.net/tree/v7.1.2.0) 二次开发，使用 [mpv](https://github.com/mpv-player/mpv) 播放引擎和 [MediaInfo](https://mediaarea.net/MediaInfo) 媒体信息库。详见 [GPL v2 许可证](License.txt) 与[上游项目说明](README.upstream.md)。第三方组件的授权与源码信息见 [NOTICE.md](NOTICE.md)。

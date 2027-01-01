@@ -1,4 +1,5 @@
-﻿
+﻿// Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
+
 using System.Windows;
 using System.Windows.Controls;
 
@@ -15,7 +16,8 @@ public partial class ComboBoxSettingControl : UserControl, ISettingControl
         OptionSetting = optionSetting;
         InitializeComponent();
         DataContext = this;
-        TitleTextBox.Text = optionSetting.Name;
+        // V0.5.2-R1：标题显示"中文名（原始键名）"，键名保留可搜索
+        TitleTextBox.Text = optionSetting.DisplayTitle;
 
         if (string.IsNullOrEmpty(optionSetting.Help))
             HelpTextBox.Visibility = Visibility.Collapsed;

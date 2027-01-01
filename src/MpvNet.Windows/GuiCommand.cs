@@ -1,4 +1,5 @@
-﻿
+﻿// Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
+
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -28,6 +29,12 @@ public class GuiCommand
 
     public static GuiCommand Current { get; } = new();
 
+    // 左键单击/双击仲裁（任务书 §10.1/§10.5）：
+    // 单击延迟执行播放/暂停，双击到来时取消暂停、执行全屏，
+    // 保证双击全屏不会额外暂停视频。
+    System.Windows.Forms.Timer? _vpClickTimer;
+    DateTime _lastDblClickUtc;
+
     public Dictionary<string, Action<IList<string>>> Commands => _commands ??= new()
     {
         ["add-to-path"] = args => AddToPath(),
@@ -53,20 +60,82 @@ public class GuiCommand
         ["show-media-info"] = ShowMediaInfo,
         ["show-menu"] = args => ShowMenu?.Invoke(),
         ["show-profiles"] = args => Msg.ShowInfo(Player.GetProfiles()),
-        ["show-properties"] = args => Player.Command("script-binding select/show-properties"),
+        ["show-properties"] = args => Player.Command("script-binding select2/show-properties"),
         ["show-protocols"] = args => ShowProtocols(),
         ["window-scale"] = args => WindowScaleNet?.Invoke(float.Parse(args[0], CultureInfo.InvariantCulture)),
+
+        // ---- EddieFlashPlayer 产品命令 ----
+
+        // F4 关闭当前视频文件
+        ["close-file"] = args => Player.Command("stop"),
+
+        // Alt+K 顺时针旋转 90°（0→90→180→270→0，OSD 提示，跨文件继承）
+        ["rotate-video"] = args => Player.VideoView.RotateClockwise(),
+
+        // AB 区段循环（[ ] \）
+        ["ab-set-a"] = args => Player.AbLoop.SetA(),
+        ["ab-set-b"] = args => Player.AbLoop.SetB(),
+        ["ab-clear"] = args => Player.AbLoop.Clear(),
+
+        // 数字小键盘画面控制（步长集中配置）
+        ["view-zoom-in"] = args => Player.VideoView.ZoomIn(),
+        ["view-zoom-out"] = args => Player.VideoView.ZoomOut(),
+        ["view-width-in"] = args => Player.VideoView.StretchWidthIn(),
+        ["view-width-out"] = args => Player.VideoView.StretchWidthOut(),
+        ["view-height-in"] = args => Player.VideoView.StretchHeightIn(),
+        ["view-height-out"] = args => Player.VideoView.StretchHeightOut(),
+        ["view-reset"] = args => Player.VideoView.Reset(),
+        ["view-center"] = args => Player.VideoView.Center(),
+        ["view-move"] = args => Player.VideoView.Move(args.Count > 0 ? args[0] : ""),
+        ["view-preset-cycle"] = args => Player.VideoView.CyclePreset(),
+        ["view-preset-apply"] = args =>
+        {
+            if (args.Count > 0 && int.TryParse(args[0], out int index))
+                Player.VideoView.ApplyPreset(index);
+        },
+        ["edit-view-presets"] = args => ShowViewPresets(),
+
+        // 主键盘 1~6 窗口尺寸（V0.5.2-R1 需求3）
+        ["window-size"] = args =>
+        {
+            if (args.Count > 0 && int.TryParse(args[0], out int mode))
+                MainForm.Instance?.ApplyWindowSize(mode);
+        },
+
+        // 右侧停靠播放列表开关（V0.5.2-R1 需求6）
+        ["toggle-playlist"] = args => MainForm.Instance?.TogglePlaylist(),
+
+        // 播放列表显示名称切换（V0.5.2-R1 需求5）：持久化 + 即时刷新
+        ["playlist-display"] = args =>
+        {
+            string mode = args.Count > 0
+                ? PlaylistNames.NormalizeMode(args[0])
+                : PlaylistNames.ModeFilename;
+
+            App.PlaylistDisplay = mode;
+            App.WriteConfValue("playlist-display", mode);
+
+            Player.SetPropertyString("user-data/videoplayer/playlist-display", mode);
+
+            Player.VideoView.ShowOsd(mode == PlaylistNames.ModeTitle
+                ? "播放列表显示名称：媒体内嵌标题"
+                : "播放列表显示名称：原始文件名");
+        },
+
+        // 左键单击/双击仲裁
+        ["vp-click"] = args => VpClick(),
+        ["vp-dblclick"] = args => VpDblClick(),
 
 
         // deprecated
         ["show-recent"] = args => ShowRemoved(), // deprecated
         ["quick-bookmark"] = args => QuickBookmark(), // deprecated
         ["show-history"] = args => ShowHistory(), // deprecated
-        ["show-playlist"] = args => Player.Command("script-binding select/select-playlist"), // deprecated
-        ["show-command-palette"] = args => Player.Command("script-binding select/select-binding"), // deprecated
-        ["show-audio-tracks"] = args => Player.Command("script-binding select/select-aid"), // deprecated
-        ["show-subtitle-tracks"] = args => Player.Command("script-binding select/select-sid"), // deprecated
-        ["show-audio-devices"] = args => Player.Command("script-binding select/select-audio-device"), // deprecated
+        ["show-playlist"] = args => Player.Command("script-binding select2/select-playlist"), // deprecated
+        ["show-command-palette"] = args => Player.Command("script-binding select2/select-binding"), // deprecated
+        ["show-audio-tracks"] = args => Player.Command("script-binding select2/select-aid"), // deprecated
+        ["show-subtitle-tracks"] = args => Player.Command("script-binding select2/select-sid"), // deprecated
+        ["show-audio-devices"] = args => Player.Command("script-binding select2/select-audio-device"), // deprecated
     };
 
     void ShowDialog(Type winType)
@@ -74,6 +143,48 @@ public class GuiCommand
         Window? win = Activator.CreateInstance(winType) as Window;
         new WindowInteropHelper(win).Owner = MainForm.Instance!.Handle;
         win?.ShowDialog();
+    }
+
+    // ------------------------------------------------------------------
+    // EddieFlashPlayer 产品命令实现
+    // ------------------------------------------------------------------
+
+    /// <summary>左键单击：延迟 380ms 播放/暂停；若双击到来则取消（见 VpDblClick）。</summary>
+    void VpClick()
+    {
+        if (_vpClickTimer == null)
+        {
+            _vpClickTimer = new System.Windows.Forms.Timer();
+            _vpClickTimer.Interval = 380;
+            _vpClickTimer.Tick += (sender, e) =>
+            {
+                _vpClickTimer!.Stop();
+
+                // 双击刚发生过则不再暂停（防止杂散事件）
+                if ((DateTime.UtcNow - _lastDblClickUtc).TotalMilliseconds < 450)
+                    return;
+
+                Player.Command("cycle pause");
+            };
+        }
+
+        _vpClickTimer.Stop();
+        _vpClickTimer.Start();
+    }
+
+    /// <summary>左键双击：取消待执行的暂停，切换全屏。</summary>
+    void VpDblClick()
+    {
+        _lastDblClickUtc = DateTime.UtcNow;
+        _vpClickTimer?.Stop();
+        Player.Command("cycle fullscreen");
+    }
+
+    /// <summary>画面预设编辑器。</summary>
+    void ShowViewPresets()
+    {
+        using var window = new MpvNet.Windows.WinForms.PresetWindow();
+        window.ShowDialog(MainForm.Instance);
     }
 
     void LoadSubtitle(IList<string> args)
@@ -313,10 +424,11 @@ public class GuiCommand
             {
                 fileSize = new FileInfo(path).Length;
 
-                text = "Width: " + Player.GetPropertyInt("width") + "\n" +
-                       "Height: " + Player.GetPropertyInt("height") + "\n" +
-                       "Size: " + Convert.ToInt32(fileSize / 1024.0) + " KB\n" +
-                       "Type: " + path.Ext.ToUpper();
+                // V0.5.2-R1 需求2：文件信息标签中文化
+                text = _("Width: ") + Player.GetPropertyInt("width") + "\n" +
+                       _("Height: ") + Player.GetPropertyInt("height") + "\n" +
+                       _("Size: ") + Convert.ToInt32(fileSize / 1024.0) + " KB\n" +
+                       _("Type: ") + path.Ext.ToUpper();
 
                 Player.CommandV("show-text", text, "5000");
                 return;
@@ -350,7 +462,8 @@ public class GuiCommand
         else
         {
             Player.UpdateExternalTracks();
-            text = "N: " + Player.GetPropertyString("filename") + BR;
+            // V0.5.2-R1 需求2：文件信息标签中文化
+            text = _("N: ") + Player.GetPropertyString("filename") + BR;
             lock (Player.MediaTracksLock)
             {
                 foreach (MediaTrack track in Player.MediaTracks)
@@ -384,7 +497,7 @@ public class GuiCommand
 
         if (path.Contains(Folder.Startup.TrimEnd(Path.DirectorySeparatorChar), StringComparison.CurrentCultureIgnoreCase))
         {
-            Msg.ShowWarning(_("mpv.net is already in the Path environment variable."));
+            Msg.ShowWarning(_("EddieFlashPlayer is already in the Path environment variable."));
             return;
         }
 
@@ -392,7 +505,7 @@ public class GuiCommand
             Folder.Startup.TrimEnd(Path.DirectorySeparatorChar) + ";" + path,
             EnvironmentVariableTarget.User);
 
-        Msg.ShowInfo(_("mpv.net was successfully added to the Path environment variable."));
+        Msg.ShowInfo(_("EddieFlashPlayer was successfully added to the Path environment variable."));
     }
 
     void RemoveFromPath()
@@ -401,7 +514,7 @@ public class GuiCommand
 
         if (!path.Contains(Folder.Startup.TrimEnd(Path.DirectorySeparatorChar)))
         {
-            Msg.ShowWarning(_("mpv.net was not found in the Path environment variable."));
+            Msg.ShowWarning(_("EddieFlashPlayer was not found in the Path environment variable."));
             return;
         }
 
@@ -410,7 +523,7 @@ public class GuiCommand
 
         Environment.SetEnvironmentVariable("Path", path, EnvironmentVariableTarget.User);
 
-        Msg.ShowInfo(_("mpv.net was successfully removed from the Path environment variable."));
+        Msg.ShowInfo(_("EddieFlashPlayer was successfully removed from the Path environment variable."));
     }
 
     // deprecated

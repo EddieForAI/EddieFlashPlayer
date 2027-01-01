@@ -1,4 +1,5 @@
-﻿
+﻿// Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
+
 using System.Windows.Documents;
 using System.Windows.Navigation;
 
@@ -19,6 +20,7 @@ public class HyperlinkEx : Hyperlink
         NavigateUri = new Uri(url);
         RequestNavigate += HyperLinkEx_RequestNavigate;
         Inlines.Clear();
-        Inlines.Add("Manual");
+        // V0.5.2-R1 需求1：帮助入口文字中文化（gettext，保留多语言切换）
+        Inlines.Add(_("Manual"));
     }
 }

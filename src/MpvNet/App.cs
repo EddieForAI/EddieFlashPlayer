@@ -1,4 +1,5 @@
-﻿
+﻿// Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
+
 using CommunityToolkit.Mvvm.Messaging;
 
 using MpvNet.Extensions;
@@ -38,6 +39,52 @@ public class AppClass
     public float MinimumAspectRatio { get; set; }
     public float MinimumAspectRatioAudio { get; set; }
 
+    /// <summary>画面操作步长配置（mpvnet.conf：view-zoom-step / view-pan-step / view-scale-step）。</summary>
+    public double ViewZoomStep { get; set; } = 0.1;
+    public double ViewPanStep { get; set; } = 0.01;
+    public double ViewScaleStep { get; set; } = 0.02;
+
+    /// <summary>播放列表显示名称模式（mpvnet.conf：playlist-display，
+    /// V0.5.2-R1 R5）：filename（默认）/ title。</summary>
+    public string PlaylistDisplay { get; set; } = PlaylistNames.ModeFilename;
+
+    /// <summary>播放列表排除扩展名（mpvnet.conf：playlist-exclude-exts，
+    /// V0.5.3 问题4）：目录展开/自动填充播放列表时排除这些扩展名的文件
+    /// （小写、不区分大小写匹配）。默认与 mpv image-exts 同口径的静态图像
+    /// 扩展名——本产品为视频播放器，图片默认不进播放列表；用户可在配置
+    /// 编辑器中增删或清空（清空 = 不过滤）。仅作用于自动填充路径，
+    /// 用户明确选择的单个文件不受影响。</summary>
+    public string[] PlaylistExcludeExts { get; set; } = DefaultPlaylistExcludeExts;
+
+    /// <summary>默认排除扩展名（与 mpv image-exts 默认口径一致）。</summary>
+    public static readonly string[] DefaultPlaylistExcludeExts =
+        ["avif", "bmp", "gif", "j2k", "jp2", "jpeg", "jpg", "jxl",
+         "png", "svg", "tga", "tif", "tiff", "webp"];
+
+    /// <summary>窗口尺寸跟随视频（mpvnet.conf：window-follow-video，
+    /// V0.5.3 问题5）：切换文件时把窗口视频显示区域设为视频自然尺寸
+    /// （100%），工作区容纳不下时进入最大化；窗口最大化/全屏时视频适应
+    /// 窗口/屏幕（不改变窗口状态）。默认开启。</summary>
+    public bool WindowFollowVideo { get; set; } = true;
+
+    /// <summary>解析扩展名列表配置值：逗号/分号/空白分隔，小写去重去空。
+    /// 空值 = 空列表（不过滤）。</summary>
+    public static string[] ParseExtensionList(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return [];
+
+        return value
+            .Split([',', ';', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(i => i.Trim().ToLowerInvariant())
+            .Where(i => i.Length > 0)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    /// <summary>当前生效的画面预设表（用户编辑后的表优先，否则默认表）。</summary>
+    public List<ViewPreset> ViewPresets => Settings.ViewPresets ?? DefaultViewPresets.Create();
+
     readonly ExtensionLoader _extensionManager = new ExtensionLoader();
 
     AppSettings? _settings;
@@ -53,6 +100,9 @@ public class AppClass
     }
 
     public AppSettings Settings => _settings ??= SettingsManager.Load();
+
+    /// <summary>保存运行时设置（settings.xml）。</summary>
+    public void SaveSettings() => SettingsManager.Save(Settings);
 
     public void Init()
     {
@@ -77,8 +127,9 @@ public class AppClass
         Player.Initialized += Player_Initialized;
     }
 
-    public static string About => "Copyright (C) 2000-2024 mpv.net/mpv/mplayer\n" +
-        $"{AppInfo.Product} v{AppInfo.Version}" + GetLastWriteTime(Environment.ProcessPath!) + "\n" +
+    public static string About =>
+        $"{AppInfo.Product} v{AppInfo.Informational}" + GetLastWriteTime(Environment.ProcessPath!) + BR +
+        $"基于 mpv.net 7.1.2.0 (Copyright (C) 2000-2024 mpv.net/mpv/mplayer)\n" +
         $"{Player.GetPropertyString("mpv-version")}" + GetLastWriteTime(Folder.Startup + "libmpv-2.dll") + "\n" +
         $"ffmpeg {Player.GetPropertyString("ffmpeg-version")}\n" +
         $"MediaInfo v{FileVersionInfo.GetVersionInfo(Folder.Startup + "MediaInfo.dll").FileVersion}" +
@@ -96,6 +147,51 @@ public class AppClass
 
         if (RememberAudioDevice && Settings.AudioDevice != "")
             Player.SetPropertyString("audio-device", Settings.AudioDevice);
+
+        // V0.5.2-R1 R5：播放列表显示名称模式暴露给 Lua 脚本
+        Player.SetPropertyString("user-data/videoplayer/playlist-display",
+            PlaylistNames.NormalizeMode(PlaylistDisplay));
+    }
+
+    /// <summary>
+    /// 写入 mpvnet.conf 单个键值：存在同名行则替换，否则追加。
+    /// 其余行（含中文注释）原样保留（V0.5.2-R1 R5）。
+    /// </summary>
+    public void WriteConfValue(string name, string value)
+    {
+        try
+        {
+            string path = ConfPath;
+
+            string[] lines = File.Exists(path) ? File.ReadAllLines(path) : [];
+            bool found = false;
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                int eq = lines[i].IndexOf('=');
+
+                if (eq > 0 &&
+                    string.Equals(lines[i][..eq].Trim().TrimStart('-', ' '), name,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    lines[i] = name + "=" + value;
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found)
+            {
+                var updated = new List<string>(lines) { name + "=" + value };
+                lines = updated.ToArray();
+            }
+
+            File.WriteAllLines(path, lines, new System.Text.UTF8Encoding(false));
+        }
+        catch (Exception ex)
+        {
+            Terminal.WriteError(ex);
+        }
     }
 
     void Player_Shutdown()
@@ -150,6 +246,13 @@ public class AppClass
             case "remember-volume": RememberVolume = value == "yes"; return true;
             case "remember-window-position": RememberWindowPosition = value == "yes"; return true;
             case "start-size": StartSize = value; return true;
+            case "playlist-display": PlaylistDisplay = PlaylistNames.NormalizeMode(value); return true;
+            // V0.5.3 问题4/5：播放列表排除扩展名 + 窗口尺寸跟随视频
+            case "playlist-exclude-exts": PlaylistExcludeExts = ParseExtensionList(value); return true;
+            case "window-follow-video": WindowFollowVideo = value == "yes"; return true;
+            case "view-zoom-step": ViewZoomStep = Math.Clamp((double)value.ToFloat(), 0.01, 2); return true;
+            case "view-pan-step": ViewPanStep = Math.Clamp((double)value.ToFloat(), 0.001, 0.5); return true;
+            case "view-scale-step": ViewScaleStep = Math.Clamp((double)value.ToFloat(), 0.005, 0.5); return true;
 
             default:
                 if (writeError)

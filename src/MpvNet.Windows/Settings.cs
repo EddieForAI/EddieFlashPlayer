@@ -1,4 +1,5 @@
-﻿
+﻿// Modified by EddieForAI for EddieFlashPlayer on 2027-01-01.
+
 using System.Windows;
 
 namespace MpvNet.Windows;
@@ -10,6 +11,15 @@ public abstract class Setting
     public string? Directory { get; set; }
     public string? Help { get; set; }
     public string? Name { get; set; }
+
+    /// <summary>中文显示名（editor_conf.txt 的 cname 键；V0.5.2-R1 配置界面中文化）。</summary>
+    public string? ChineseName { get; set; }
+
+    /// <summary>标题显示：有中文名时"中文名（原始键名）"，否则原始键名。
+    /// 原始键名保留在显示文本中，保证按英文键名搜索仍可用。</summary>
+    public string DisplayTitle =>
+        string.IsNullOrEmpty(ChineseName) ? Name ?? "" : ChineseName + "（" + Name + "）";
+
     public string? StartValue { get; set; }
     public string? Type { get; set; }
     public string? URL { get; set; }
