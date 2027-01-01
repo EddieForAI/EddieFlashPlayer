@@ -83,7 +83,7 @@ public class AppClass
     }
 
     /// <summary>当前生效的画面预设表（用户编辑后的表优先，否则默认表）。</summary>
-    public List<ViewPreset> ViewPresets => Settings.ViewPresets ?? DefaultViewPresets.Create();
+    public List<ViewPreset> ViewPresets => Settings.ViewPresets is { Count: > 0 } presets ? presets : DefaultViewPresets.Create();
 
     readonly ExtensionLoader _extensionManager = new ExtensionLoader();
 

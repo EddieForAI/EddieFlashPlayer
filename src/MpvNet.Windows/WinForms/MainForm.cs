@@ -297,6 +297,7 @@ public partial class MainForm : Form, IMessageFilter
             Player.ObservePropertyDouble("window-scale", PropChangeWindowScale);
 
             CommandLine.ProcessCommandLineArgsPostInit();
+            PlaybackOptions.Start();
             MultiAudio.Start();
             CommandLine.ProcessCommandLineFiles();
 
@@ -428,6 +429,15 @@ public partial class MainForm : Form, IMessageFilter
         //   失败仅丢失反馈，不影响播放操作与焦点）
         switch (args[0])
         {
+            case "toggle-start":
+                BeginInvoke(PlaybackOptions.Toggle);
+                return;
+            case "span":
+                if (args.Length > 1 && int.TryParse(args[1], out var step)) PlaybackOptions.Seek(step);
+                return;
+            case "probe-start":
+                if (args.Length == 3) PlaybackOptions.Probe(args[1], args[2]);
+                return;
             case "seek-hint":
                 Player.SeekHint?.Request(args.Skip(1).ToList());
                 return;
@@ -1912,12 +1922,20 @@ public partial class MainForm : Form, IMessageFilter
 
     public void InitAndBuildContextMenu()
     {
+        ContextMenu.Closed -= ContextMenu_Closed;
+        ContextMenu.Items.Clear();
         ContextMenu.Closed += ContextMenu_Closed;
         ContextMenu.UseLayoutRounding = true;
 
         var (menuBindings, confBindings) = App.InputConf.GetBindings();
         _confBindings = confBindings;
         var activeBindings = InputHelp.GetActiveBindings(menuBindings);
+        foreach (var (key, command) in Shortcuts.Overrides)
+        {
+            foreach (var old in activeBindings.Keys.Where(k => Shortcuts.Normalize(k) == key).ToArray())
+                activeBindings.Remove(old);
+            if (command != "") activeBindings[key] = new Binding(command: command, input: key);
+        }
 
         foreach (Binding binding in menuBindings)
         {
@@ -2625,8 +2643,11 @@ public partial class MainForm : Form, IMessageFilter
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        MultiAudio.Stop(closing: true);
         base.OnFormClosing(e);
+        if (e.Cancel) return;
+        Hide();
+        PlaybackOptions.Stop();
+        MultiAudio.Stop(closing: true);
 
         _videoSizeTimer?.Stop();
         _videoSizeTimer?.Dispose();

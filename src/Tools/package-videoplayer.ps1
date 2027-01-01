@@ -4,8 +4,8 @@
 #   powershell -ExecutionPolicy Bypass -File src\Tools\package-videoplayer.ps1
 #
 # 产出：
-#   dist\EddieFlashPlayer-v0.5.7-R1-win-x64\        自包含发布目录
-#   dist\EddieFlashPlayer-v0.5.7-R1-win-x64.zip     压缩包
+#   dist\EddieFlashPlayer-v0.5.8-win-x64\        自包含发布目录
+#   dist\EddieFlashPlayer-v0.5.8-win-x64.zip     压缩包
 #
 # 要求核对（任务书 §14）：
 #   - 自包含 .NET 发布（无需安装运行时）；
@@ -21,7 +21,7 @@ $devRoot = Split-Path $repoRoot -Parent
 $depsRoot = Join-Path $devRoot "deps"
 $distRoot = Join-Path $repoRoot "dist" | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
 
-$version = "0.5.7-R1"
+$version = "0.5.8"
 $packageName = "EddieFlashPlayer-v$version-win-x64"
 $outDir = Join-Path $distRoot $packageName
 $zipPath = Join-Path $distRoot "$packageName.zip"

@@ -34,10 +34,24 @@ public partial class ConfWindow : Window, INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     AudioOutputsControl? audioOutputs;
+    readonly SeekControl seekControl = new();
+    readonly ShortcutControl shortcutControl = new();
+
+    public void SelectShortcuts() => SearchText = "快捷键:";
 
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
+        if (!e.Cancel)
+        {
+            try { seekControl.Save(); }
+            catch (Exception error)
+            {
+                e.Cancel = true;
+                SearchText = "播放/时间跨度:";
+                MessageBox.Show(this, error.Message);
+            }
+        }
         if (!e.Cancel && audioOutputs != null && !audioOutputs.TrySave(this))
         {
             e.Cancel = true;
@@ -61,6 +75,12 @@ public partial class ConfWindow : Window, INotifyPropertyChanged
         LoadConf(App.ConfPath);
         LoadLibplaceboConf();
         LoadSettings();
+        foreach (var control in new UserControl[] { seekControl, shortcutControl })
+        {
+            FilterStrings.Add(((ISettingControl)control).Setting.Directory!);
+            control.Visibility = Visibility.Collapsed;
+            MainStackPanel.Children.Add(control);
+        }
         _initialContent = GetCompareString();
 
         if (string.IsNullOrEmpty(App.Settings.ConfigEditorSearch))
@@ -162,6 +182,8 @@ public partial class ConfWindow : Window, INotifyPropertyChanged
                 foreach (Setting setting in _settings)
                     AddNode(rootNode.Children, setting.Directory!);
 
+                AddNode(rootNode.Children, "播放/时间跨度");
+                AddNode(rootNode.Children, "快捷键");
                 _nodes = new NodeViewModel(rootNode).Children;
             }
 

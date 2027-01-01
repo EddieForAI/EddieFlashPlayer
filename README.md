@@ -41,6 +41,10 @@ Press F5 and open **Audio → 多音频输出**. Enable the feature, choose at l
 | Zoom into a selection / pan | Ctrl+drag / Alt+drag |
 | Set loop start / end / clear | `[` / `]` / `\` |
 | Settings / playlist | F5 / F6 |
+| Keyframe seek | ← / → 5 s, Ctrl 30 s, Shift 60 s |
+| Volume | ↑ / ↓ |
+| Toggle actual pixels / fit, cycle presets | NumPad 7, NumPad 0 |
+| Toggle automatic start position | J |
 | Screenshot with / without subtitles | S / Shift+S |
 
 Manual rotation stays in effect across clips in either direction. Press Alt+K again to continue rotating.
@@ -59,3 +63,7 @@ dotnet test src/VideoPlayer.Tests -c Release
 ## Credits and license
 
 Project lead [EddieForAI](https://github.com/EddieForAI). Programming assistance by OpenAI Codex. Based on [mpv.net 7.1.2.0](https://github.com/mpvnet-player/mpv.net/tree/v7.1.2.0), powered by [mpv](https://github.com/mpv-player/mpv), with metadata from [MediaInfo](https://mediaarea.net/MediaInfo). See the [GPL v2 license](License.txt) and [upstream README](README.upstream.md). See [third-party notices and source information](NOTICE.md).
+
+## Shortcuts and seeking
+
+Press F5 and select 快捷键 to check key assignments and export or import custom bindings. Under Playback → 时间跨度, set the three seek intervals and optional start time or percentage. J toggles this setting for future files and persists across restarts. The player chooses the nearest keyframe, preferring the earlier one on ties. Short clips start at zero if the target exceeds their duration. A probe timeout falls back to a regular keyframe seek with an on-screen notice.

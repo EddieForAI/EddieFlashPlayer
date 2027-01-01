@@ -57,7 +57,13 @@ public class GuiCommand
         ["show-decoders"] = args => ShowDecoders(),
         ["show-demuxers"] = args => ShowDemuxers(),
         ["show-info"] = args => ShowMediaInfo(new[] { "osd" }),
-        ["show-input-editor"] = args => ShowDialog(typeof(InputWindow)),
+        ["show-input-editor"] = args =>
+        {
+            var editor = new ConfWindow();
+            new WindowInteropHelper(editor).Owner = MainForm.Instance!.Handle;
+            editor.SelectShortcuts();
+            editor.ShowDialog();
+        },
         ["show-keys"] = args => ShowKeys(),
         ["show-media-info"] = ShowMediaInfo,
         ["show-menu"] = args => ShowMenu?.Invoke(),
@@ -80,6 +86,7 @@ public class GuiCommand
         ["ab-clear"] = args => Player.AbLoop.Clear(),
 
         // 数字小键盘画面控制（步长集中配置）
+        ["view-pixel"] = args => Player.VideoView.TogglePixel(),
         ["view-zoom-in"] = args => Player.VideoView.ZoomIn(),
         ["view-zoom-out"] = args => Player.VideoView.ZoomOut(),
         ["view-width-in"] = args => Player.VideoView.StretchWidthIn(),

@@ -194,8 +194,20 @@ public class VideoView
     }
 
     /// <summary>画面尺寸及位置复位（NumPad 5）。保留手动旋转状态。</summary>
+    public void TogglePixel()
+    {
+        bool pixel = player.GetPropertyString("video-unscaled") != "yes";
+        Reset();
+        player.SetPropertyString("keepaspect", "yes");
+        player.SetPropertyString("video-aspect-override", "-1");
+        player.SetPropertyString("panscan", "0");
+        player.SetPropertyString("video-unscaled", pixel ? "yes" : "no");
+        ShowOsd(pixel ? "画面比例：100% 像素点对点" : "画面比例：保持宽高比适应窗口");
+    }
+
     public void Reset()
     {
+        player.SetPropertyString("video-unscaled", "no");
         player.CommandV("set", "video-zoom", "0");
         player.CommandV("set", "video-scale-x", "1");
         player.CommandV("set", "video-scale-y", "1");
@@ -300,6 +312,7 @@ public class VideoView
 
         index = ((index % presets.Count) + presets.Count) % presets.Count;
         ViewPreset preset = presets[index];
+        player.SetPropertyString("video-unscaled", "no");
 
         player.SetPropertyDouble("video-zoom", preset.Zoom);
         player.SetPropertyDouble("video-scale-x", preset.ScaleX);
@@ -314,7 +327,16 @@ public class VideoView
     /// <summary>按指定顺序循环切换画面预设（NumPad 0）。</summary>
     public void CyclePreset()
     {
-        ApplyPreset(CurrentPresetIndex + 1);
+        var presets = App.ViewPresets;
+        if (presets.Count == 0) { ShowOsd("尚未设置画面预设"); return; }
+        int next = CurrentPresetIndex + 1;
+        if (CurrentPresetIndex < 0 && presets.Count > 1 &&
+            presets[0] is { Zoom: 0, ScaleX: 1, ScaleY: 1, PanX: 0, PanY: 0 } &&
+            player.GetPropertyDouble("video-zoom") == 0 &&
+            player.GetPropertyDouble("video-scale-x") == 1 && player.GetPropertyDouble("video-scale-y") == 1 &&
+            player.GetPropertyDouble("video-pan-x") == 0 && player.GetPropertyDouble("video-pan-y") == 0)
+            next = 1;
+        ApplyPreset(next);
     }
 
     // ------------------------------------------------------------------

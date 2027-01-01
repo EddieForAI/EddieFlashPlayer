@@ -1635,7 +1635,7 @@ local function bar_layout(direction, slim)
     end
 
     local tsW = 90
-    local minW = (buttonW + padX)*5 + (tcW + padX)*4 + (tsW + padX)*2
+    local minW = (buttonW + padX)*7 + (tcW + padX)*4 + (tsW + padX)*2
 
     -- Special topbar handling when window controls are present
     local padwc_l
@@ -1801,6 +1801,14 @@ local function bar_layout(direction, slim)
     lo = add_layout("volume")
     lo.geometry = geo
     lo.style = osc_styles.smallButtonsBar
+
+    -- 与音量同行，进度条仍横跨整个画面。
+    for _, name in ipairs({"efp_settings", "efp_start"}) do
+        geo = { x = geo.x - geo.w - padX, y = geo.y, an = geo.an, w = geo.w, h = geo.h }
+        lo = add_layout(name)
+        lo.geometry = geo
+        lo.style = osc_styles.smallButtonsBar
+    end
 
     -- Track selection buttons
     geo = { x = geo.x - tsW - padX, y = geo.y, an = geo.an, w = tsW, h = geo.h }
@@ -2068,6 +2076,20 @@ local function osc_init()
         return state.fullscreen and icons.exit_fullscreen or icons.fullscreen
     end
     bind_mouse_buttons("fullscreen")
+
+    ne = new_element("efp_settings", "button")
+    ne.content = function() return "{\\fnSegoe MDL2 Assets\\fs19}" end
+    ne.eventresponder["mbtn_left_up"] = function()
+        mp.commandv("script-message-to", "mpvnet", "show-conf-editor")
+    end
+    ne = new_element("efp_start", "button")
+    ne.content = function()
+        local color = mp.get_property_native("user-data/efp/start", "off") == "off" and "858585" or "FFFFFF"
+        return "{\\fnSegoe MDL2 Assets\\fs19\\1c&H" .. color .. "&}"
+    end
+    ne.eventresponder["mbtn_left_up"] = function()
+        mp.commandv("script-message-to", "mpvnet", "toggle-start")
+    end
 
     --seekbar
     ne = new_element("seekbar", "slider")
@@ -2821,6 +2843,7 @@ end)
 
 mp.observe_property("display-fps", "number", set_tick_delay)
 mp.observe_property("pause", "bool", pause_state)
+mp.observe_property("user-data/efp/start", "string", request_tick)
 mp.observe_property("volume", "number", request_tick)
 mp.observe_property("mute", "bool", request_tick)
 mp.observe_property("demuxer-cache-state", "native", cache_state)

@@ -12,11 +12,11 @@ public static class InputHelp
 
         Add(b, new (_("File"), _("Open Files..."), "script-message-to mpvnet open-files", "o"));
         Add(b, new("", "", "script-message-to mpvnet open-files", "F3"));
-        Add(b, new("", "", "script-message-to mpvnet close-file", "F4"));
+        Add(b, new("", "", "script-message-to mpvnet close-file", "F4", "文件 > 关闭当前文件"));
         Add(b, new("", "", "script-message-to mpvnet show-conf-editor", "F5"));
         // V0.5.2-R1 需求6：F6 切换右侧停靠播放列表（主窗体内控件，
         // 非独立顶层窗口；原 select 选择器经 g-p 等仍可用）
-        Add(b, new("", "", "script-message-to mpvnet toggle-playlist", "F6"));
+        Add(b, new("", "", "script-message-to mpvnet toggle-playlist", "F6", "视图 > 播放列表"));
         Add(b, new (_("File"), _("Open URL or file from clipboard"), "script-message-to mpvnet open-clipboard", "Ctrl+v"));
         Add(b, new (_("File"), _("Open DVD/Blu-ray Drive/Folder..."), "script-message-to mpvnet open-optical-media"));
         Add(b, new (_("File"), "-"));
@@ -50,22 +50,14 @@ public static class InputHelp
         Add(b, new (_("Navigate"), _("Jump To Next Frame"), "frame-step", "."));
         Add(b, new (_("Navigate"), _("Jump To Previous Frame"), "frame-back-step", ","));
         Add(b, new (_("Navigate"), "-"));
-        // V0.5.2-R1 R4：快进/快退落点反馈（原 seek 步长与定位方式不变）
-        Add(b, new (_("Navigate"), _("Jump 5 sec forward"),
-            "seek 5; script-message-to mpvnet seek-hint 5 keyframe", "Right"));
-        Add(b, new (_("Navigate"), _("Jump 5 sec backward"),
-            "seek -5; script-message-to mpvnet seek-hint -5 keyframe", "Left"));
-        Add(b, new (_("Navigate"), "-"));
-        Add(b, new (_("Navigate"), _("Jump 30 sec forward"),
-            "seek 30; script-message-to mpvnet seek-hint 30 keyframe", "Up"));
-        Add(b, new (_("Navigate"), _("Jump 30 sec backward"),
-            "seek -30; script-message-to mpvnet seek-hint -30 keyframe", "Down"));
-        Add(b, new (_("Navigate"), "-"));
-        Add(b, new (_("Navigate"), _("Jump 5 min forward"),
-            "seek 300; script-message-to mpvnet seek-hint 300 keyframe", "Ctrl+Right"));
-        Add(b, new (_("Navigate"), _("Jump 5 min backward"),
-            "seek -300; script-message-to mpvnet seek-hint -300 keyframe", "Ctrl+Left"));
-        Add(b, new (_("Navigate"), "-"));
+        foreach (var (size, prefix, title) in new[] { (1, "", "小幅"), (2, "Ctrl+", "中幅"), (3, "Shift+", "大幅") })
+        {
+            Add(b, new(_("Navigate"), title + "前进", $"repeatable script-message-to mpvnet span {size}", prefix + "Right"));
+            Add(b, new(_("Navigate"), title + "后退", $"repeatable script-message-to mpvnet span -{size}", prefix + "Left"));
+        }
+        Add(b, new(_("Navigate"), "文件打开后自动定位", "script-message-to mpvnet toggle-start", "j"));
+        Add(b, new(_("Volume"), "增加音量 5%", "add volume 5; script-message-to mpvnet volume-hint", "Up"));
+        Add(b, new(_("Volume"), "减少音量 5%", "add volume -5; script-message-to mpvnet volume-hint", "Down"));
         Add(b, new (_("Navigate"), _("Title")));
         Add(b, new (_("Navigate"), _("Chapter")));
 
@@ -85,6 +77,7 @@ public static class InputHelp
         Add(b, new("画面", "向上移动画面", "script-message-to mpvnet view-move up", "Ctrl+KP8"));
         Add(b, new("画面", "向下移动画面", "script-message-to mpvnet view-move down", "Ctrl+KP2"));
         Add(b, new("画面", "-"));
+        Add(b, new("画面", "点对点 / 适应窗口", "script-message-to mpvnet view-pixel", "KP7"));
         Add(b, new("画面", "循环切换画面预设", "script-message-to mpvnet view-preset-cycle", "KP0"));
         Add(b, new("画面", "编辑画面预设…", "script-message-to mpvnet edit-view-presets", ""));
         Add(b, new("画面", "-"));
@@ -117,7 +110,7 @@ public static class InputHelp
         Add(b, new("视频", "顺时针旋转 90°", "script-message-to mpvnet rotate-video", "Alt+k"));
 
         Add(b, new (_("Audio"), _("Audio Device")));
-        Add(b, new (_("Audio"), _("Next Track"), "script-message-to mpvnet cycle-audio", "KP7"));
+        Add(b, new (_("Audio"), _("Next Track"), "script-message-to mpvnet cycle-audio", ""));
         Add(b, new (_("Audio"), "-"));
         Add(b, new (_("Audio"), _("Delay +0.1"), "add audio-delay 0.1", "Ctrl+d"));
         Add(b, new (_("Audio"), _("Delay -0.1"), "add audio-delay -0.1", "Ctrl+D"));
@@ -292,19 +285,6 @@ public static class InputHelp
         Add(b, new ("", "", "script-message-to mpvnet vp-click", "MBTN_Left", _("Play/Pause (left click)")));
         Add(b, new ("", "", "cycle fullscreen", "f", _("Fullscreen")));
         Add(b, new ("", "", "script-message-to mpvnet vp-dblclick", "MBTN_Left_DBL", _("Fullscreen (double click)")));
-        // V0.5.2-R1 R4：精确 seek 落点反馈（原命令不变）
-        Add(b, new ("", "",
-            "no-osd seek  1 exact; script-message-to mpvnet seek-hint 1 exact",
-            "Shift+Right", _("Seek Forward")));
-        Add(b, new ("", "",
-            "no-osd seek -1 exact; script-message-to mpvnet seek-hint -1 exact",
-            "Shift+Left", _("Seek Backward")));
-        Add(b, new ("", "",
-            "no-osd seek  5 exact; script-message-to mpvnet seek-hint 5 exact",
-            "Shift+Up", _("Seek Forward")));
-        Add(b, new ("", "",
-            "no-osd seek -5 exact; script-message-to mpvnet seek-hint -5 exact",
-            "Shift+Down", _("Seek Backward")));
         Add(b, new ("", "", "revert-seek", "Shift+BS", _("Undo previous (or marked) seek")));
         Add(b, new ("", "", "revert-seek mark", "Shift+Ctrl+BS", _("Mark position for revert-seek")));
         Add(b, new ("", "", "no-osd sub-seek -1", "Ctrl+Shift+Left", _("Seek to previous subtitle")));

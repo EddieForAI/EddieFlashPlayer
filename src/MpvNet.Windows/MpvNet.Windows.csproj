@@ -14,9 +14,9 @@
 		<UseWPF>true</UseWPF>
 		<UseWindowsForms>true</UseWindowsForms>
 		<ApplicationIcon>EddieFlashPlayer.ico</ApplicationIcon>
-		<FileVersion>0.5.7.1</FileVersion>
-		<AssemblyVersion>0.5.7.1</AssemblyVersion>
-		<InformationalVersion>0.5.7-R1</InformationalVersion>
+		<FileVersion>0.5.8.0</FileVersion>
+		<AssemblyVersion>0.5.8.0</AssemblyVersion>
+		<InformationalVersion>0.5.8</InformationalVersion>
 		<!-- [V0.5.2-R4] 嵌入应用清单：此前 csproj 未引用 app.manifest，
 		     构建产物只含 SDK 默认清单（无 DPI 节），进程实际以
 		     SYSTEM-DPI-Aware 运行而非清单声明的 PerMonitorV2。

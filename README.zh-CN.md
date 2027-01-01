@@ -41,6 +41,10 @@
 | 框选放大 / 平移 | Ctrl+左键拖动 / Alt+左键拖动 |
 | 设置循环起点 / 终点 / 清除 | `[` / `]` / `\` |
 | 设置 / 播放列表 | F5 / F6 |
+| 后退 / 前进（关键帧） | ← / → 默认 5 秒，Ctrl 30 秒，Shift 60 秒 |
+| 音量增减 | ↑ / ↓ |
+| 像素点对点与等比适应切换 / 循环预设 | 小键盘 7 / 0 |
+| 切换文件打开后自动定位 | J |
 | 带字幕截图 / 无字幕截图 | S / Shift+S |
 
 手动旋转状态在向前和向后切换时都会保留，继续按 Alt+K 即可改变方向。
@@ -59,3 +63,7 @@ dotnet test src/VideoPlayer.Tests -c Release
 ## 致谢与授权
 
 项目由 [EddieForAI](https://github.com/EddieForAI) 主导，OpenAI Codex 协助编程。基于 [mpv.net 7.1.2.0](https://github.com/mpvnet-player/mpv.net/tree/v7.1.2.0) 二次开发，使用 [mpv](https://github.com/mpv-player/mpv) 播放引擎和 [MediaInfo](https://mediaarea.net/MediaInfo) 媒体信息库。详见 [GPL v2 许可证](License.txt) 与[上游项目说明](README.upstream.md)。第三方组件的授权与源码信息见 [NOTICE.md](NOTICE.md)。
+
+## 快捷键与时间跨度
+
+F5 → 快捷键中选中功能，按组合键查看占用，可导出和导入本页的自定义绑定。F5 → 播放 → 时间跨度可调整三组秒数。文件打开后自动定位默认关闭，按 J 切换并记住状态。开启后，下一个文件按秒数或百分比寻找最近关键帧，等距选前一帧。目标超出片长时从头播放，探测超时回退到普通关键帧定位并提示。
