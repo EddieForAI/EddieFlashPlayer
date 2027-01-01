@@ -33,6 +33,9 @@ public partial class ConfWindow : Window, INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    void OpenAudioOutputs(object sender, RoutedEventArgs e) =>
+        new AudioOutputsWindow { Owner = this }.ShowDialog();
+
     public ConfWindow()
     {
         InitializeComponent();

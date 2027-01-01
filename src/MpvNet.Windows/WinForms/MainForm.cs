@@ -297,6 +297,7 @@ public partial class MainForm : Form, IMessageFilter
             Player.ObservePropertyDouble("window-scale", PropChangeWindowScale);
 
             CommandLine.ProcessCommandLineArgsPostInit();
+            MultiAudio.Start();
             CommandLine.ProcessCommandLineFiles();
 
             _taskbarButtonCreatedMessage = RegisterWindowMessage("TaskbarButtonCreated");
@@ -2624,6 +2625,7 @@ public partial class MainForm : Form, IMessageFilter
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        MultiAudio.Stop(closing: true);
         base.OnFormClosing(e);
 
         _videoSizeTimer?.Stop();

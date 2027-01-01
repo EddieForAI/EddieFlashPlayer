@@ -22,6 +22,14 @@ From v0.5.6, the player checks GitHub Releases at launch once a day. Read the re
 
 Updates verify the GitHub asset digest and replace packaged files in place. Edited settings, personal files, engine DLLs and shortcut targets stay in place. Temporary rollback files are removed after installation. Older builds require a one-time manual upgrade.
 
+## Multiple audio outputs (experimental, off by default)
+
+Press F5 and select **多音频输出**. Enable the feature, choose at least two WASAPI endpoints and configure each independently. Apply changes and reopen the panel to see negotiated formats. Disabling restores normal single-device playback. No extra downloads are required.
+
+- Stereo PCM uses the Windows shared format or an exclusive rate of 32, 44.1, 48, 88.2, 96, 176.4 or 192 kHz.
+- Exclusive bitstream output requires compatible hardware and AC-3, E-AC-3, DTS, DTS-HD or TrueHD audio at normal playback speed. Turn down the receiver first and control volume there. Incompatible routes stop instead of switching formats.
+- Local files and network shares with embedded audio are supported. Streams and external audio use normal single-device playback. Each output reads the file independently and follows the main clock. Expect extra I/O and possible timing differences between devices.
+
 ## Keyboard and mouse
 
 | Action | Default control |
