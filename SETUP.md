@@ -1,8 +1,8 @@
 # 离线准备 / Offline setup
 
-首次运行会从 GitHub 下载约 109 MiB 的上游发布包。若播放电脑不能联网，可在另一台电脑上完成以下步骤。不要从第三方 DLL 下载站获取文件。
+首次运行可通过 GitHub 直连或第三方加速 gh-proxy.com 下载约 109 MiB 的上游发布包。若播放电脑不能联网，可在另一台电脑上完成以下步骤。不要从第三方 DLL 下载站获取文件。
 
-First launch downloads the 109 MiB upstream archive from GitHub. If the playback PC is offline, use a connected PC for the following steps. Avoid third-party DLL download sites.
+First launch downloads the 109 MiB upstream archive directly from GitHub or via gh-proxy.com. If the playback PC is offline, use a connected PC for the following steps. Avoid third-party DLL download sites.
 
 1. 在 [mpv.net v7.1.2.0 官方发布页](https://github.com/mpvnet-player/mpv.net/releases/tag/v7.1.2.0) 下载下表中的 x64 ZIP。Download the exact x64 ZIP below from the official release.
 2. 核对压缩包的 SHA-256，解压并核对两个 DLL 的 SHA-256。如不匹配，请停止。Verify the ZIP before extracting it, then verify both DLLs. Stop if any hash differs.

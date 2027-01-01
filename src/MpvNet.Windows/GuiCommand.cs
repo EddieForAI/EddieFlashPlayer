@@ -48,6 +48,8 @@ public class GuiCommand
         ["reg-file-assoc"] = RegisterFileAssociations,
         ["remove-from-path"] = args => RemoveFromPath(),
         ["scale-window"] = args => ScaleWindow?.Invoke(float.Parse(args[0], CultureInfo.InvariantCulture)),
+        ["check-update"] = args => Windows.PlayerUpdates.Check(true),
+        ["auto-update"] = args => Windows.PlayerUpdates.Configure(),
         ["show-about"] = args => ShowDialog(typeof(AboutWindow)),
         ["show-bindings"] = args => ShowBindings(),
         ["show-commands"] = args => ShowCommands(),

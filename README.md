@@ -9,10 +9,18 @@ A Windows video player for reviewing large folders of clips. Step through a shoo
 ## Getting started
 
 1. Download the **win-x64.zip** asset from [Releases](https://github.com/EddieForAI/EddieFlashPlayer/releases/latest), extract the entire ZIP to a writable folder and run **EddieFlashPlayer.exe**. No separate .NET installation is needed.
-2. **The first launch needs GitHub access.** To keep the native engine distribution with its upstream provider, the app fetches the [official mpv.net 7.1.2.0 x64 ZIP](https://github.com/mpvnet-player/mpv.net/releases/tag/v7.1.2.0) (109 MiB). It verifies the ZIP and both DLLs with SHA-256, then keeps only libmpv-2.dll and MediaInfo.dll. Local playback works offline after setup. [Manual offline setup and hashes](SETUP.md).
+2. **The first launch needs internet access.** To keep the native engine distribution with its upstream provider, the app fetches the [official mpv.net 7.1.2.0 x64 ZIP](https://github.com/mpvnet-player/mpv.net/releases/tag/v7.1.2.0) (109 MiB). It verifies the ZIP and both DLLs with SHA-256, then keeps only libmpv-2.dll and MediaInfo.dll. Local playback works offline after setup. [Manual offline setup and hashes](SETUP.md).
 3. Press **F3** to open a video or drop a folder onto the window. The playlist opens alongside the video and follows the current clip. Settings stay in portable_config.
 
 The one-pixel line at the bottom shows playback in blue and buffered ranges in gray. Move the pointer over the video to reveal a full-width seek bar. Player screenshots omit the progress line.
+
+## Updates
+
+On zh-CN systems, setup defaults to the third-party gh-proxy.com accelerator. GitHub direct is also available. Switching restarts the download. Both routes use the same pinned SHA-256 hashes.
+
+From v0.5.6, the player checks GitHub Releases at launch once a day. Read the release notes and choose **Update now** (downloads, closes and restarts the player), **Remind me later** (after 24 hours), or **Skip this version**. Use Help to change automatic checks or check manually, including skipped versions. Close other player instances before updating.
+
+Updates verify the GitHub asset digest and replace packaged files in place. Edited settings, personal files, engine DLLs and shortcut targets stay in place. Temporary rollback files are removed after installation. Older builds require a one-time manual upgrade.
 
 ## Keyboard and mouse
 

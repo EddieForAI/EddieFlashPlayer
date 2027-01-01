@@ -4,8 +4,8 @@
 #   powershell -ExecutionPolicy Bypass -File src\Tools\package-videoplayer.ps1
 #
 # 产出：
-#   dist\EddieFlashPlayer-v0.5.5-R1-win-x64\        自包含发布目录
-#   dist\EddieFlashPlayer-v0.5.5-R1-win-x64.zip     压缩包
+#   dist\EddieFlashPlayer-v0.5.6-win-x64\        自包含发布目录
+#   dist\EddieFlashPlayer-v0.5.6-win-x64.zip     压缩包
 #
 # 要求核对（任务书 §14）：
 #   - 自包含 .NET 发布（无需安装运行时）；
@@ -21,7 +21,7 @@ $devRoot = Split-Path $repoRoot -Parent
 $depsRoot = Join-Path $devRoot "deps"
 $distRoot = Join-Path $repoRoot "dist" | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
 
-$version = "0.5.5-R1"
+$version = "0.5.6"
 $packageName = "EddieFlashPlayer-v$version-win-x64"
 $outDir = Join-Path $distRoot $packageName
 $zipPath = Join-Path $distRoot "$packageName.zip"
@@ -77,13 +77,23 @@ This product uses MediaInfo library (https://mediaarea.net/MediaInfo), Copyright
 
 配置目录：portable_config\（便携独立，与系统其他 mpv/播放器配置互不污染）。
 项目与操作说明：https://github.com/EddieForAI/EddieFlashPlayer
-首次启动会从 GitHub 下载 mpv.net 官方便携包（约 109 MiB），校验后仅提取播放引擎和 MediaInfo。以后可离线使用。
-First run requires GitHub access. After setup, local playback works offline.
+首次启动可通过 GitHub 直连或第三方加速下载 mpv.net 官方便携包（约 109 MiB），校验后仅提取播放引擎和 MediaInfo。以后可离线使用。
+First run needs internet access. After setup, local playback works offline.
 Offline setup and checksums: https://github.com/EddieForAI/EddieFlashPlayer#building-on-windows
 
 本包不含编译缓存、NuGet 缓存与测试素材。
 "@ | Out-File (Join-Path $outDir "README.txt") -Encoding utf8
 
+# 独立更新器使用 Windows 自带的 .NET Framework，避免锁住待替换的运行库。
+$csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+& $csc /nologo /target:winexe /r:System.IO.Compression.dll /r:System.Windows.Forms.dll "/out:$outDir\EfpUpdate.exe" "$toolsDir\EfpUpdate.cs"
+if ($LASTEXITCODE) { throw 'Updater build failed' }
+$files = Get-ChildItem $outDir -Recurse -File | Where-Object Name -ne 'EfpUpdate.exe' | ForEach-Object {
+    (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash + ' ' + $_.FullName.Substring($outDir.Length + 1).Replace('\','/')
+}
+$files | Set-Content -LiteralPath "$outDir\EfpFiles.txt" -Encoding ascii
+
+New-Item -ItemType File -Path (Join-Path $outDir 'EfpGate') | Out-Null
 # --- 压缩 ---
 Compress-Archive -Path (Join-Path $outDir "*") -DestinationPath $zipPath -CompressionLevel Optimal
 

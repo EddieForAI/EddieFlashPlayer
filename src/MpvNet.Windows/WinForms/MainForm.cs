@@ -2573,6 +2573,7 @@ public partial class MainForm : Form, IMessageFilter
         GlobalHotkey.RegisterGlobalHotkeys(Handle);
         StrongReferenceMessenger.Default.Send(new MainWindowIsLoadedMessage());
         WasShown = true;
+        PlayerUpdates.Check(false);
         StartDiagFocusWatcher();
 
         // [V0.5.3-R1] 启动默认打开播放列表：无论直接启动还是带文件启动，

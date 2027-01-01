@@ -14,6 +14,8 @@ internal sealed class EngineWindow : Form
     internal static string Localize(string zh, string en) => Chinese ? zh : en;
     readonly Button cancelButton;
     int progress;
+    internal bool Accelerated { get; private set; } = CultureInfo.CurrentUICulture.Name == "zh-CN";
+    internal event Action? SourceChanged;
     public bool Busy { get; set; } = true;
 
     public EngineWindow()
@@ -26,7 +28,7 @@ internal sealed class EngineWindow : Form
         ForeColor = Color.White;
         DoubleBuffered = true;
         AutoScaleMode = AutoScaleMode.None;
-        ClientSize = new Size(608, 372);
+        ClientSize = new Size(608, 432);
         cancelButton = new Button
         {
             Text = Localize("取消", "Cancel"), FlatStyle = FlatStyle.Flat,
@@ -54,13 +56,42 @@ internal sealed class EngineWindow : Form
         };
         Controls.Add(source);
 
+        Button Choice(string text)
+        {
+            var b = new Button { Text = text, Cursor = Cursors.Hand, FlatStyle = FlatStyle.Flat,
+                ForeColor = Color.WhiteSmoke, UseVisualStyleBackColor = false };
+            Controls.Add(b);
+            return b;
+        }
+        var fast = Choice(Localize("第三方加速  ·  gh-proxy.com", "Third-party  ·  gh-proxy.com"));
+        var direct = Choice(Localize("GitHub 官方直连", "GitHub direct"));
+        void Highlight(Button b, bool active)
+        {
+            b.BackColor = active ? Color.FromArgb(23,55,85) : Color.FromArgb(32,37,46);
+            b.FlatAppearance.BorderColor = active ? Color.FromArgb(55,166,255) : Color.FromArgb(53,61,74);
+        }
+        void SelectSource(bool value)
+        {
+            Highlight(fast, value);
+            Highlight(direct, !value);
+            if (value == Accelerated) return;
+            Accelerated = value;
+            Report(0);
+            SourceChanged?.Invoke();
+        }
+        fast.Click += (_, _) => SelectSource(true);
+        direct.Click += (_, _) => SelectSource(false);
+        SelectSource(Accelerated);
+
         void Arrange()
         {
             float scale = DeviceDpi / 96f;
             int Px(int value) => (int)Math.Round(scale * value);
-            ClientSize = new Size(Px(608), Px(372));
-            cancelButton.SetBounds(Px(476), Px(305), Px(92), Px(36));
-            source.SetBounds(Px(38), Px(305), Px(260), Px(36));
+            ClientSize = new Size(Px(608), Px(432));
+            fast.SetBounds(Px(40), Px(187), Px(257), Px(40));
+            direct.SetBounds(Px(311), Px(187), Px(257), Px(40));
+            cancelButton.SetBounds(Px(476), Px(365), Px(92), Px(36));
+            source.SetBounds(Px(38), Px(365), Px(260), Px(36));
         }
         HandleCreated += (_, _) =>
         {
@@ -117,24 +148,24 @@ internal sealed class EngineWindow : Form
 
         Draw("EddieFlashPlayer", small, muted, 111, 33);
         Draw(Localize("首次启动，正在准备播放引擎", "Setting up the playback engine"), heading, bright, 109, 53);
-        Draw(Localize("为遵守开源分发要求，播放器首次启动时会从 mpv.net 官方发布页",
-            "For licensing compliance, the player downloads the engine directly"), face, muted, 38, 116);
-        Draw(Localize("下载并校验引擎。准备完成后，播放本地视频无需联网。",
-            "from the official mpv.net release. Local playback then works offline."), face, muted, 38, 142);
+        Draw(Localize("为遵守开源分发要求，首次启动需获取 mpv.net 官方引擎包。",
+            "For licensing compliance, setup fetches the official mpv.net package."), face, muted, 38, 116);
+        Draw(Localize("请选择下载源，切换后将重新下载。校验通过后即可离线播放。",
+            "Switching sources restarts the download. Playback then works offline."), face, muted, 38, 142);
         Draw(progress == 100 ? Localize("正在校验 SHA-256", "Verifying SHA-256") :
-            progress == 0 ? Localize("正在连接 GitHub", "Connecting to GitHub") :
-            Localize("正在下载播放引擎", "Downloading playback engine"), bold, bright, 38, 196);
-        Draw($"{progress}%", bold, Color.FromArgb(93, 189, 255), 570, 196, true);
+            progress == 0 ? Localize("正在连接下载源", "Connecting to source") :
+            Localize("正在下载播放引擎", "Downloading playback engine"), bold, bright, 38, 256);
+        Draw($"{progress}%", bold, Color.FromArgb(93, 189, 255), 570, 256, true);
         using var track = new Pen(Color.FromArgb(51, 61, 76), 7) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-        g.DrawLine(track, 43, 236, 565, 236);
+        g.DrawLine(track, 43, 296, 565, 296);
         if (progress > 0)
         {
             using var fill = new LinearGradientBrush(new Point(40,0), new Point(568,0),
                 Color.FromArgb(40, 103, 255), Color.FromArgb(37, 208, 255));
             using var pen = new Pen(fill, 7) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-            g.DrawLine(pen, 43, 236, 43 + 522f * progress / 100, 236);
+            g.DrawLine(pen, 43, 296, 43 + 522f * progress / 100, 296);
         }
-        Draw("mpv.net  7.1.2.0   ·   Windows x64", small, muted, 38, 252);
-        Draw("109 MiB", small, muted, 570, 252, true);
+        Draw("mpv.net  7.1.2.0   ·   Windows x64", small, muted, 38, 312);
+        Draw("109 MiB", small, muted, 570, 312, true);
     }
 }

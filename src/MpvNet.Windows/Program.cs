@@ -18,6 +18,7 @@ static class Program
     {
         try
         {
+            using var updateGuard = PlayerUpdates.OpenGuard();
             RegistryHelp.ProductName = AppInfo.Product;
             Translator.Current = new WpfTranslator();
 
@@ -113,7 +114,10 @@ static class Program
                 Player.Destroy();
             }
             else
+            {
                 Application.Run(new WinForms.MainForm());
+                PlayerUpdates.OnExit();
+            }
 
             if (App.IsTerminalAttached)
                 WinApi.FreeConsole();

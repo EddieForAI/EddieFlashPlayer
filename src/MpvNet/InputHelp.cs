@@ -260,6 +260,9 @@ public static class InputHelp
         Add(b, new (_("Help"), _("Manual mpv.net"), "script-message-to mpvnet shell-execute https://github.com/mpvnet-player/mpv.net/blob/main/docs/manual.md", "Ctrl+F2"));
         Add(b, new (_("Help"), "-"));
         Add(b, new (_("Help"), _("awesome-mpv"), "script-message-to mpvnet shell-execute https://github.com/stax76/awesome-mpv", "Ctrl+a"));
+        bool zh = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh";
+        Add(b, new (_("Help"), zh ? "检查更新…" : "Check for updates…", "script-message-to mpvnet check-update"));
+        Add(b, new (_("Help"), zh ? "自动更新设置…" : "Automatic updates…", "script-message-to mpvnet auto-update"));
         Add(b, new (_("Help"), _("About EddieFlashPlayer"), "script-message-to mpvnet show-about"));
 
         Add(b, new ("", "", "quit", "q", _("Exit")));

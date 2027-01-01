@@ -33,6 +33,8 @@ internal static class EngineSetup
         using var stop = new CancellationTokenSource();
 
 
+        CancellationTokenSource? request = null;
+        dialog.SourceChanged += () => request?.Cancel();
         dialog.FormClosing += (_, e) =>
         {
             if (!dialog.Busy) return;
@@ -42,21 +44,26 @@ internal static class EngineSetup
         };
         dialog.Shown += async (_, _) =>
         {
-            var progress = new Progress<int>(dialog.Report);
+
             while (!stop.IsCancellationRequested)
             {
+                using var attempt = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
+                request = attempt;
+                var progress = new Progress<int>(n => { if (request == attempt && !attempt.IsCancellationRequested) dialog.Report(n); });
+                string url = dialog.Accelerated ? "https://gh-proxy.com/" + Url : Url;
                 try
                 {
-                    await Task.Run(() => FetchAsync(progress, stop.Token));
+                    await Task.Run(() => FetchAsync(url, progress, attempt.Token));
                     dialog.Busy = false;
                     dialog.DialogResult = DialogResult.OK;
                     return;
                 }
                 catch (Exception) when (stop.IsCancellationRequested) { break; }
+                catch (Exception) when (attempt.IsCancellationRequested) { continue; }
                 catch (Exception ex)
                 {
                     if (MessageBox.Show(dialog,
-                        "引擎准备失败。请检查网络或将播放器解压到可写目录。\n" +
+                        "下载失败。点击重试后可切换下载源，请确认目录可写。\n" +
                         "Check your connection and folder permissions.\n\n" + ex.Message,
                         "EddieFlashPlayer", MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning)
                         != DialogResult.Retry) break;
@@ -68,7 +75,7 @@ internal static class EngineSetup
         return dialog.ShowDialog() == DialogResult.OK;
     }
 
-    static async Task FetchAsync(IProgress<int> progress, CancellationToken ct)
+    static async Task FetchAsync(string url, IProgress<int> progress, CancellationToken ct)
     {
         progress.Report(0);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -78,9 +85,9 @@ internal static class EngineSetup
         Directory.CreateDirectory(temp);
         try
         {
-            using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("EddieFlashPlayer/0.5.5");
-            using var response = await http.GetAsync(Url, HttpCompletionOption.ResponseHeadersRead, token);
+            using var http = new HttpClient(new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(15) }) { Timeout = Timeout.InfiniteTimeSpan };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("EddieFlashPlayer/" + AppInfo.Informational);
+            using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token);
             response.EnsureSuccessStatusCode();
             using var input = await response.Content.ReadAsStreamAsync(token);
             using var file = new FileStream(Path.Combine(temp, "engine.zip"), FileMode.CreateNew,
