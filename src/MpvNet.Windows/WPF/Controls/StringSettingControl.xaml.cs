@@ -29,7 +29,17 @@ public partial class StringSettingControl : UserControl, ISettingControl
             ValueTextBox.Width = StringSetting.Width;
 
         if (StringSetting.Type != "folder" && StringSetting.Type != "color")
-            Button.Visibility = Visibility.Hidden;
+        {
+            Button.Visibility = Visibility.Collapsed;
+            // 纯文本设置不需要为浏览按钮预留位置，窄窗口中允许收窄。
+            var panel = (Grid)ValueTextBox.Parent;
+            panel.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+            panel.Width = ValueTextBox.Width;
+            panel.SetBinding(MaxWidthProperty, new System.Windows.Data.Binding("ActualWidth") { Source = panel.Parent });
+            ValueTextBox.Width = double.NaN;
+            ValueTextBox.HorizontalAlignment = HorizontalAlignment.Stretch;
+            panel.HorizontalAlignment = HorizontalAlignment.Left;
+        }
 
         Link.SetURL(StringSetting.URL);
 

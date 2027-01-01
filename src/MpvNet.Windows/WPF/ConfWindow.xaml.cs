@@ -33,8 +33,18 @@ public partial class ConfWindow : Window, INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    void OpenAudioOutputs(object sender, RoutedEventArgs e) =>
-        new AudioOutputsWindow { Owner = this }.ShowDialog();
+    AudioOutputsControl? audioOutputs;
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        if (!e.Cancel && audioOutputs != null && !audioOutputs.TrySave(this))
+        {
+            e.Cancel = true;
+            SearchText = audioOutputs.Setting.Directory + ":";
+            audioOutputs.BringIntoView();
+        }
+    }
 
     public ConfWindow()
     {
@@ -220,6 +230,12 @@ public partial class ConfWindow : Window, INotifyPropertyChanged
                     setting.ConfItem = item;
                     item.SettingBase = setting;
                 }
+            }
+
+            if (setting.Name == "audio-device")
+            {
+                audioOutputs = new AudioOutputsControl(setting.Directory) { Visibility = Visibility.Collapsed };
+                MainStackPanel.Children.Add(audioOutputs);
             }
 
             switch (setting)

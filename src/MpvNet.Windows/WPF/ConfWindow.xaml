@@ -12,7 +12,7 @@
     
     Title="Config Editor"
     Height="550"
-    Width="800"
+    Width="800" MinWidth="540"
     Foreground="{Binding Theme.Foreground}"
     Background="{Binding Theme.Background}"
     ShowInTaskbar="False"
@@ -104,8 +104,6 @@
             </TreeView.ItemTemplate>
         </TreeView>
 
-        <StackPanel Grid.Row="2">
-        <Button Content="多音频输出…" Margin="20,8,0,4" Height="32" Click="OpenAudioOutputs"/>
         <TextBlock
             Name="MenuTextBlock"
             Text="Menu"
@@ -160,6 +158,5 @@
                 </b:EventTrigger>
             </b:Interaction.Triggers>
         </TextBlock>
-        </StackPanel>
     </Grid>
 </Window>

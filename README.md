@@ -24,7 +24,7 @@ Updates verify the GitHub asset digest and replace packaged files in place. Edit
 
 ## Multiple audio outputs (experimental, off by default)
 
-Press F5 and select **多音频输出**. Enable the feature, choose at least two WASAPI endpoints and configure each independently. Apply changes and reopen the panel to see negotiated formats. Disabling restores normal single-device playback. No extra downloads are required.
+Press F5 and open **Audio → 多音频输出**. Enable the feature, choose at least two WASAPI endpoints and configure each independently. Close the editor to apply changes and reopen it to see negotiated formats. Disabling restores normal single-device playback. No extra downloads are required.
 
 - Stereo PCM uses the Windows shared format or an exclusive rate of 32, 44.1, 48, 88.2, 96, 176.4 or 192 kHz.
 - Exclusive bitstream output requires compatible hardware and AC-3, E-AC-3, DTS, DTS-HD or TrueHD audio at normal playback speed. Turn down the receiver first and control volume there. Incompatible routes stop instead of switching formats.

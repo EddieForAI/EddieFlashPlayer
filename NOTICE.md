@@ -4,7 +4,7 @@ EddieFlashPlayer is a modified version of [mpv.net](https://github.com/mpvnet-pl
 
 ## Code and components
 
-- Source and build scripts for this version: https://github.com/EddieForAI/EddieFlashPlayer/tree/v0.5.7
+- Source and build scripts for this version: https://github.com/EddieForAI/EddieFlashPlayer/tree/v0.5.7-R1
 - Player base: mpv.net 7.1.2.0 and subsequent upstream source changes through ef45bae. See [upstream README](README.upstream.md).
 - The OSC, selection and stats Lua scripts derive from [mpv](https://github.com/mpv-player/mpv/tree/85bf9f4ff/player/lua). See [mpv copyright](licenses/mpv-Copyright.txt) and [GPL v2](License.txt).
 - .NET 10 runtime and Windows Desktop runtime, CommunityToolkit.Mvvm 8.4.0, Microsoft.Xaml.Behaviors.Wpf 1.1.135 and NGettext 0.6.7 use MIT terms. See the license and third-party notice files in [licenses](licenses/).
